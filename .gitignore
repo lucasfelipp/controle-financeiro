@@ -1,0 +1,32 @@
+# Python
+backend/venv/
+backend/__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Banco de dados local
+backend/*.db
+backend/*.sqlite3
+
+# Uploads
+backend/uploads/
+
+# Variáveis de ambiente
+backend/.env
+.env
+
+# Node / Frontend
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+
+# IDE / Sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
