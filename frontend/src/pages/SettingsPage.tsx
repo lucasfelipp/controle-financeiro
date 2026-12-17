@@ -75,22 +75,31 @@ export function SettingsPage() {
   }
 
   async function handleBackup() {
-    setLoading(true);
-    try {
-      const response = await api.get("/settings/backup", { responseType: "blob" });
-      const url = window.URL.createObjectURL(new Blob([response.data]));
-      const link = document.createElement("a");
-      link.href = url;
-      link.setAttribute("download", `backup_financas_${new Date().toISOString().split('T')[0]}.db`);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-    } catch {
-      alert("Erro ao gerar o backup.");
-    } finally {
-      setLoading(false);
+  setLoading(true);
+  try {
+    const response = await api.get("/settings/backup", { responseType: "blob" });
+
+    const contentDisposition = response.headers["content-disposition"];
+    let fileName = `backup_financas_${new Date().toISOString().split("T")[0]}.json`;
+    if (contentDisposition) {
+      const match = contentDisposition.match(/filename="?([^"]+)"?/);
+      if (match && match[1]) fileName = match[1];
     }
+
+    const url = window.URL.createObjectURL(new Blob([response.data]));
+    const link = document.createElement("a");
+    link.href = url;
+    link.setAttribute("download", fileName);
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.URL.revokeObjectURL(url);
+  } catch {
+    alert("Erro ao gerar o backup.");
+  } finally {
+    setLoading(false);
   }
+}
 
   return (
     <div className="max-w-4xl mx-auto space-y-8">
@@ -158,9 +167,9 @@ export function SettingsPage() {
       {/* Backup */}
       <div className="bg-green-50 border border-green-200 rounded-xl shadow-sm p-6">
         <h2 className="text-lg font-bold text-green-800 mb-2">Backup de Segurança</h2>
-        <p className="text-sm text-green-700 mb-4">Baixe uma cópia completa do seu banco de dados.</p>
+        <p className="text-sm text-green-700 mb-4">Baixe uma cópia completa dos seus dados em formato JSON.</p>
         <button onClick={handleBackup} disabled={loading} className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-medium">
-          Fazer download do backup (.db)
+          Fazer download do backup (.json)
         </button>
       </div>
     </div>
