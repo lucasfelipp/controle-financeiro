@@ -1,6 +1,6 @@
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict, EmailStr, Field
 from typing import Optional
+from pydantic import BaseModel, ConfigDict, EmailStr, Field
 
 
 class UserOut(BaseModel):
@@ -16,13 +16,12 @@ class UserOut(BaseModel):
 
 
 class UserUpdate(BaseModel):
-    """Usado pelo próprio usuário para editar o próprio perfil."""
     name: str
     username: str
+    email: Optional[EmailStr] = None
 
 
 class UserCreate(BaseModel):
-    """Usado pelo ADMIN para criar um novo usuário."""
     name: str = Field(min_length=2, max_length=120)
     username: str = Field(min_length=3, max_length=50)
     email: Optional[EmailStr] = None
@@ -31,7 +30,6 @@ class UserCreate(BaseModel):
 
 
 class UserAdminUpdate(BaseModel):
-    """Usado pelo ADMIN para editar outro usuário."""
     name: Optional[str] = None
     username: Optional[str] = None
     email: Optional[EmailStr] = None

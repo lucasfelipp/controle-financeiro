@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 from app.api.deps import get_current_user
 from app.core.database import get_db
@@ -52,6 +52,20 @@ def update_profile(
 ):
     current.name = payload.name
     current.username = payload.username
+
+    if payload.email:
+        existing = (
+            db.query(User)
+            .filter(User.email == payload.email, User.id != current.id)
+            .first()
+        )
+        if existing:
+            raise HTTPException(
+                status_code=400,
+                detail="E-mail já está em uso por outro usuário.",
+            )
+        current.email = payload.email
+
     db.commit()
     db.refresh(current)
     return current

@@ -1,7 +1,5 @@
 import os
-import smtplib
-from email.mime.text import MIMEText
-from email.mime.multipart import MIMEMultipart
+import resend
 
 
 class EmailService:
@@ -23,29 +21,23 @@ Para criar uma nova senha, clique no link abaixo (válido por 30 minutos):
 Se você não solicitou isso, basta ignorar este e-mail.
 """
 
-        host = os.getenv("SMTP_HOST", "").strip()
-        port = int(os.getenv("SMTP_PORT", "587") or 587)
-        user = os.getenv("SMTP_USER", "").strip()
-        password = os.getenv("SMTP_PASSWORD", "").strip()
-        sender = os.getenv("SMTP_FROM", "Controle Financeiro <noreply@local>")
+        api_key = os.getenv("RESEND_API_KEY", "").strip()
+        sender = os.getenv("EMAIL_FROM", "onboarding@resend.dev").strip()
 
-        if not host or not user:
+        if not api_key:
             # Fallback local: imprime o e-mail no terminal do Uvicorn
             print("\n" + "=" * 60)
-            print("📧 [E-MAIL SIMULADO — SMTP NÃO CONFIGURADO]")
+            print("📧 [E-MAIL SIMULADO — RESEND_API_KEY NÃO CONFIGURADA]")
             print(f"Para: {to_email}")
             print(f"Assunto: {subject}")
             print(body)
             print("=" * 60 + "\n")
             return
 
-        msg = MIMEMultipart()
-        msg["From"] = sender
-        msg["To"] = to_email
-        msg["Subject"] = subject
-        msg.attach(MIMEText(body, "plain", "utf-8"))
-
-        with smtplib.SMTP(host, port) as server:
-            server.starttls()
-            server.login(user, password)
-            server.send_message(msg)
+        resend.api_key = api_key
+        resend.Emails.send({
+            "from": sender,
+            "to": [to_email],
+            "subject": subject,
+            "text": body,
+        })

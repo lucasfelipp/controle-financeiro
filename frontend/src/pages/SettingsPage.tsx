@@ -19,22 +19,23 @@ const EyeSlashIcon = () => (
 
 export function SettingsPage() {
   const { user, refresh } = useAuth();
-  
+
   // Estados do Perfil
   const [name, setName] = useState(user?.name || "");
   const [username, setUsername] = useState(user?.username || "");
+  const [email, setEmail] = useState(user?.email || "");
   const [profileMsg, setProfileMsg] = useState("");
-  
+
   // Estados de Senha
   const [oldPassword, setOldPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [passwordMsg, setPasswordMsg] = useState("");
-  
+
   // Estados de Visibilidade da Senha
   const [showOld, setShowOld] = useState(false);
   const [showNew, setShowNew] = useState(false);
-  
+
   const [loading, setLoading] = useState(false);
 
   async function handleUpdateProfile(e: React.FormEvent) {
@@ -42,7 +43,11 @@ export function SettingsPage() {
     setLoading(true);
     setProfileMsg("");
     try {
-      await api.put("/auth/profile", { name, username });
+      await api.put("/auth/profile", {
+        name,
+        username,
+        email: email || undefined,
+      });
       await refresh();
       setProfileMsg("Perfil atualizado com sucesso!");
     } catch (err: any) {
@@ -63,10 +68,12 @@ export function SettingsPage() {
     try {
       await api.post("/auth/change-password", {
         old_password: oldPassword,
-        new_password: newPassword
+        new_password: newPassword,
       });
       setPasswordMsg("Senha alterada com sucesso!");
-      setOldPassword(""); setNewPassword(""); setConfirmPassword("");
+      setOldPassword("");
+      setNewPassword("");
+      setConfirmPassword("");
     } catch (err: any) {
       setPasswordMsg(err.response?.data?.detail || "Erro ao alterar senha.");
     } finally {
@@ -75,31 +82,31 @@ export function SettingsPage() {
   }
 
   async function handleBackup() {
-  setLoading(true);
-  try {
-    const response = await api.get("/settings/backup", { responseType: "blob" });
+    setLoading(true);
+    try {
+      const response = await api.get("/settings/backup", { responseType: "blob" });
 
-    const contentDisposition = response.headers["content-disposition"];
-    let fileName = `backup_financas_${new Date().toISOString().split("T")[0]}.json`;
-    if (contentDisposition) {
-      const match = contentDisposition.match(/filename="?([^"]+)"?/);
-      if (match && match[1]) fileName = match[1];
+      const contentDisposition = response.headers["content-disposition"];
+      let fileName = `backup_financas_${new Date().toISOString().split("T")[0]}.json`;
+      if (contentDisposition) {
+        const match = contentDisposition.match(/filename="?([^"]+)"?/);
+        if (match && match[1]) fileName = match[1];
+      }
+
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement("a");
+      link.href = url;
+      link.setAttribute("download", fileName);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch {
+      alert("Erro ao gerar o backup.");
+    } finally {
+      setLoading(false);
     }
-
-    const url = window.URL.createObjectURL(new Blob([response.data]));
-    const link = document.createElement("a");
-    link.href = url;
-    link.setAttribute("download", fileName);
-    document.body.appendChild(link);
-    link.click();
-    link.remove();
-    window.URL.revokeObjectURL(url);
-  } catch {
-    alert("Erro ao gerar o backup.");
-  } finally {
-    setLoading(false);
   }
-}
 
   return (
     <div className="max-w-4xl mx-auto space-y-8">
@@ -112,18 +119,53 @@ export function SettingsPage() {
           <form onSubmit={handleUpdateProfile} className="space-y-4">
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Nome Completo</label>
-              <input required value={name} onChange={(e) => setName(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500" />
+              <input
+                required
+                value={name}
+                onChange={(e) => setName(e.target.value)}
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500"
+              />
             </div>
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Usuário de Login</label>
-              <input required value={username} onChange={(e) => setUsername(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500" />
+              <input
+                required
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500"
+              />
             </div>
-            <button type="submit" disabled={loading} className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium w-full">
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                E-mail (para recuperação de senha)
+              </label>
+              <input
+                type="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder="seu@email.com"
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500"
+              />
+              <p className="text-xs text-gray-500 mt-1">
+                Usado apenas para enviar o link de redefinição de senha.
+              </p>
+            </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium w-full"
+            >
               Salvar Perfil
             </button>
-            {profileMsg && <p className={`text-sm ${profileMsg.includes("Erro") ? "text-red-600" : "text-green-600"}`}>{profileMsg}</p>}
+            {profileMsg && (
+              <p
+                className={`text-sm ${
+                  profileMsg.includes("Erro") ? "text-red-600" : "text-green-600"
+                }`}
+              >
+                {profileMsg}
+              </p>
+            )}
           </form>
         </div>
 
@@ -134,9 +176,18 @@ export function SettingsPage() {
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Senha Atual</label>
               <div className="relative">
-                <input type={showOld ? "text" : "password"} required value={oldPassword} onChange={(e) => setOldPassword(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 pr-10 focus:ring-2 focus:ring-green-500" />
-                <button type="button" onClick={() => setShowOld(!showOld)} className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600">
+                <input
+                  type={showOld ? "text" : "password"}
+                  required
+                  value={oldPassword}
+                  onChange={(e) => setOldPassword(e.target.value)}
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 pr-10 focus:ring-2 focus:ring-green-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowOld(!showOld)}
+                  className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600"
+                >
                   {showOld ? <EyeSlashIcon /> : <EyeIcon />}
                 </button>
               </div>
@@ -144,22 +195,54 @@ export function SettingsPage() {
             <div>
               <label className="block text-sm font-medium text-gray-700 mb-1">Nova Senha</label>
               <div className="relative">
-                <input type={showNew ? "text" : "password"} required minLength={6} value={newPassword} onChange={(e) => setNewPassword(e.target.value)}
-                  className="w-full border border-gray-300 rounded-lg px-3 py-2 pr-10 focus:ring-2 focus:ring-green-500" />
-                <button type="button" onClick={() => setShowNew(!showNew)} className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600">
+                <input
+                  type={showNew ? "text" : "password"}
+                  required
+                  minLength={6}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 pr-10 focus:ring-2 focus:ring-green-500"
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowNew(!showNew)}
+                  className="absolute right-3 top-2.5 text-gray-400 hover:text-gray-600"
+                >
                   {showNew ? <EyeSlashIcon /> : <EyeIcon />}
                 </button>
               </div>
             </div>
             <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">Confirmar Nova Senha</label>
-              <input type={showNew ? "text" : "password"} required minLength={6} value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500" />
+              <label className="block text-sm font-medium text-gray-700 mb-1">
+                Confirmar Nova Senha
+              </label>
+              <input
+                type={showNew ? "text" : "password"}
+                required
+                minLength={6}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500"
+              />
             </div>
-            <button type="submit" disabled={loading} className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium w-full">
+            <button
+              type="submit"
+              disabled={loading}
+              className="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg font-medium w-full"
+            >
               Alterar Senha
             </button>
-            {passwordMsg && <p className={`text-sm ${passwordMsg.includes("Erro") || passwordMsg.includes("não coincidem") ? "text-red-600" : "text-green-600"}`}>{passwordMsg}</p>}
+            {passwordMsg && (
+              <p
+                className={`text-sm ${
+                  passwordMsg.includes("Erro") || passwordMsg.includes("não coincidem")
+                    ? "text-red-600"
+                    : "text-green-600"
+                }`}
+              >
+                {passwordMsg}
+              </p>
+            )}
           </form>
         </div>
       </div>
@@ -167,8 +250,14 @@ export function SettingsPage() {
       {/* Backup */}
       <div className="bg-green-50 border border-green-200 rounded-xl shadow-sm p-6">
         <h2 className="text-lg font-bold text-green-800 mb-2">Backup de Segurança</h2>
-        <p className="text-sm text-green-700 mb-4">Baixe uma cópia completa dos seus dados em formato JSON.</p>
-        <button onClick={handleBackup} disabled={loading} className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-medium">
+        <p className="text-sm text-green-700 mb-4">
+          Baixe uma cópia completa dos seus dados em formato JSON.
+        </p>
+        <button
+          onClick={handleBackup}
+          disabled={loading}
+          className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-medium"
+        >
           Fazer download do backup (.json)
         </button>
       </div>
