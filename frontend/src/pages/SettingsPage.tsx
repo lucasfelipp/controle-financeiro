@@ -247,20 +247,22 @@ export function SettingsPage() {
         </div>
       </div>
 
-      {/* Backup */}
-      <div className="bg-green-50 border border-green-200 rounded-xl shadow-sm p-6">
-        <h2 className="text-lg font-bold text-green-800 mb-2">Backup de Segurança</h2>
-        <p className="text-sm text-green-700 mb-4">
-          Baixe uma cópia completa dos seus dados em formato JSON.
-        </p>
-        <button
-          onClick={handleBackup}
-          disabled={loading}
-          className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-medium"
-        >
-          Fazer download do backup (.json)
-        </button>
-      </div>
+      {/* Backup — visível apenas para administradores */}
+      {user?.is_admin && (
+        <div className="bg-green-50 border border-green-200 rounded-xl shadow-sm p-6">
+          <h2 className="text-lg font-bold text-green-800 mb-2">Backup de Segurança</h2>
+          <p className="text-sm text-green-700 mb-4">
+            Baixe uma cópia completa dos seus dados em formato JSON.
+          </p>
+          <button
+            onClick={handleBackup}
+            disabled={loading}
+            className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-medium"
+          >
+            Fazer download do backup (.json)
+          </button>
+        </div>
+      )}
     </div>
   );
 }

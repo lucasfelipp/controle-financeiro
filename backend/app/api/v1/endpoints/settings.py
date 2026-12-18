@@ -4,7 +4,7 @@ from io import BytesIO
 from fastapi import APIRouter, Depends
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
-from app.api.deps import get_current_user
+from app.api.deps import get_current_admin
 from app.core.database import get_db
 from app.models.user import User
 from app.models.account import Account
@@ -22,10 +22,10 @@ router = APIRouter(prefix="/settings", tags=["Configurações"])
 
 @router.get("/backup")
 def download_backup(
-    current_user: User = Depends(get_current_user),
+    current_user: User = Depends(get_current_admin),
     db: Session = Depends(get_db),
 ):
-    """Gera um backup completo dos dados do usuário em JSON."""
+    """Gera um backup completo dos dados do usuário em JSON. Restrito a administradores."""
     accounts = db.query(Account).filter(Account.user_id == current_user.id).all()
     categories = db.query(Category).filter(Category.user_id == current_user.id).all()
     transactions = (
