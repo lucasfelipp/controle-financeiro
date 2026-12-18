@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import date, datetime
 from decimal import Decimal
 from typing import Optional
 from pydantic import BaseModel, ConfigDict, Field
@@ -25,3 +25,17 @@ class CardOut(CardBase):
     used_limit: Decimal = Decimal("0.00")
     available_limit: Decimal = Decimal("0.00")
     created_at: datetime
+
+
+# ⚠️ Classes que estavam faltando e são importadas por endpoints/cards.py
+class InvoiceSummary(BaseModel):
+    card_id: int
+    month_year: str
+    total_amount: Decimal
+    status: str  # "open" ou "paid"
+    transactions: list[dict]
+
+
+class PayInvoiceRequest(BaseModel):
+    account_id: int
+    month_year: str  # formato YYYY-MM
