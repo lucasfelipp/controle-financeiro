@@ -40,6 +40,7 @@ class DashboardService:
             Transaction.status == "pending",
             Transaction.due_date.isnot(None),
             Transaction.due_date < today,
+            Transaction.card_id == None,  # compra no cartão não vira "atrasada"
         ).update({Transaction.status: "overdue"}, synchronize_session=False)
         self.db.commit()
 
@@ -335,9 +336,7 @@ class DashboardService:
         alerts.sort(key=lambda x: x["percentage"], reverse=True)
         return alerts
 
-    # ---------- NOVOS: compartilhamento ----------
     def shared_received_summary(self, user_id: int) -> dict:
-        """Despesas que OUTROS compartilharam com o usuário (ele deve)."""
         rows = (
             self.db.query(TransactionShare, Transaction, User)
             .join(Transaction, TransactionShare.transaction_id == Transaction.id)
@@ -367,7 +366,6 @@ class DashboardService:
         return {"count": len(items), "total": total, "items": items[:5]}
 
     def shared_sent_summary(self, user_id: int) -> dict:
-        """Despesas que o usuário compartilhou com outros (outros devem a ele)."""
         rows = (
             self.db.query(Transaction, TransactionShare)
             .join(TransactionShare, TransactionShare.transaction_id == Transaction.id)

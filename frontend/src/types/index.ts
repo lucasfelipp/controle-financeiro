@@ -52,6 +52,8 @@ export interface Card {
   name: string;
   institution: string | null;
   total_limit: string;
+  used_limit: string;
+  available_limit: string;
   closing_day: number;
   due_day: number;
   color: string | null;

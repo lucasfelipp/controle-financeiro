@@ -28,6 +28,7 @@ export function TransactionsPage() {
   const [accountId, setAccountId] = useState("");
   const [categoryId, setCategoryId] = useState("");
   const [cardId, setCardId] = useState("");
+  const [paymentMethod, setPaymentMethod] = useState<"debit" | "credit">("debit");
   const [date, setDate] = useState(todayISO());
 
   const [filterMonth, setFilterMonth] = useState(currentMonthISO());
@@ -103,6 +104,7 @@ export function TransactionsPage() {
     setType("expense");
     setCategoryId("");
     setCardId("");
+    setPaymentMethod("debit");
     setDate(todayISO());
     setSuggestions([]);
     setShowSuggestions(false);
@@ -116,6 +118,7 @@ export function TransactionsPage() {
     setAccountId(tx.account_id.toString());
     setCategoryId(tx.category_id ? tx.category_id.toString() : "");
     setCardId(tx.card_id ? tx.card_id.toString() : "");
+    setPaymentMethod(tx.card_id ? "credit" : "debit");
     setDate(tx.transaction_date.split("T")[0]);
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
@@ -123,7 +126,19 @@ export function TransactionsPage() {
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError("");
+
+    if (paymentMethod === "credit" && !cardId) {
+      setError("Selecione um cartão para a compra no crédito.");
+      return;
+    }
+    if (paymentMethod === "debit" && !accountId) {
+      setError("Selecione uma conta bancária.");
+      return;
+    }
+
     setLoading(true);
+
+    const isCredit = paymentMethod === "credit";
 
     const payload = {
       description,
@@ -131,10 +146,10 @@ export function TransactionsPage() {
       type,
       account_id: Number(accountId),
       category_id: categoryId ? Number(categoryId) : null,
-      card_id: cardId ? Number(cardId) : null,
+      card_id: isCredit && cardId ? Number(cardId) : null,
       transaction_date: date,
       competence_date: date,
-      due_date: date,
+      due_date: isCredit ? null : date,
     };
 
     try {
@@ -341,42 +356,77 @@ export function TransactionsPage() {
               />
             </div>
 
-            <div>
+            {/* Forma de Pagamento */}
+            <div className="md:col-span-2">
               <label className="block text-sm font-medium text-gray-700 mb-1">
-                Cartão (Opcional)
+                Forma de Pagamento
               </label>
-              <select
-                value={cardId}
-                onChange={(e) => setCardId(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500"
-              >
-                <option value="">Conta Bancária</option>
-                {cards.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
+              <div className="flex gap-2 h-[42px] items-center">
+                <label className="flex items-center gap-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="payment_method"
+                    checked={paymentMethod === "debit"}
+                    onChange={() => {
+                      setPaymentMethod("debit");
+                      setCardId("");
+                    }}
+                    className="w-4 h-4 text-green-600 focus:ring-green-500"
+                  />
+                  <span className="text-sm text-gray-700">Débito / Conta</span>
+                </label>
+                <label className="flex items-center gap-2 cursor-pointer ml-2">
+                  <input
+                    type="radio"
+                    name="payment_method"
+                    checked={paymentMethod === "credit"}
+                    onChange={() => setPaymentMethod("credit")}
+                    className="w-4 h-4 text-green-600 focus:ring-green-500"
+                  />
+                  <span className="text-sm text-gray-700">Crédito (Cartão)</span>
+                </label>
+              </div>
             </div>
 
-            <div>
-              <label className="block text-sm font-medium text-gray-700 mb-1">
-                Conta Base
-              </label>
-              <select
-                value={accountId}
-                onChange={(e) => setAccountId(e.target.value)}
-                className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500"
-              >
-                {accounts.map((a) => (
-                  <option key={a.id} value={a.id}>
-                    {a.name}
-                  </option>
-                ))}
-              </select>
-            </div>
+            {paymentMethod === "debit" ? (
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Conta Bancária
+                </label>
+                <select
+                  value={accountId}
+                  onChange={(e) => setAccountId(e.target.value)}
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500"
+                >
+                  {accounts.map((a) => (
+                    <option key={a.id} value={a.id}>
+                      {a.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            ) : (
+              <div className="md:col-span-2">
+                <label className="block text-sm font-medium text-gray-700 mb-1">
+                  Cartão de Crédito
+                </label>
+                <select
+                  value={cardId}
+                  onChange={(e) => setCardId(e.target.value)}
+                  required
+                  className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500"
+                >
+                  <option value="">Selecione um cartão...</option>
+                  {cards.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            )}
 
-            <div>
+            <div className="md:col-span-2">
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Categoria
               </label>
@@ -458,7 +508,7 @@ export function TransactionsPage() {
                           {tx.description}
                           {tx.card_id && (
                             <span className="bg-purple-100 text-purple-700 text-[10px] px-2 py-0.5 rounded-full font-bold uppercase">
-                              Cartão
+                              Cartão de Crédito
                             </span>
                           )}
                           {tx.shares_count > 0 && (
@@ -606,8 +656,12 @@ export function TransactionsPage() {
                   <th className="px-6 py-4 font-medium">Descrição</th>
                   <th className="px-6 py-4 font-medium">Compartilhada por</th>
                   <th className="px-6 py-4 font-medium">Data</th>
-                  <th className="px-6 py-4 font-medium text-right">Valor Total</th>
-                  <th className="px-6 py-4 font-medium text-right">Sua Parte</th>
+                  <th className="px-6 py-4 font-medium text-right">
+                    Valor Total
+                  </th>
+                  <th className="px-6 py-4 font-medium text-right">
+                    Sua Parte
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">

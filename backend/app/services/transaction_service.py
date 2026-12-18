@@ -21,6 +21,7 @@ class TransactionService:
             Transaction.status == "pending",
             Transaction.due_date.isnot(None),
             Transaction.due_date < today,
+            Transaction.card_id == None,  # compra no cartão não vira "atrasada"
         ).update({Transaction.status: "overdue"}, synchronize_session=False)
         self.db.commit()
 
@@ -176,7 +177,6 @@ class TransactionService:
                 detail="Não é possível excluir uma movimentação já paga/recebida.",
             )
 
-        # Limpa anexos (arquivos + registros)
         from app.services.attachment_service import get_upload_dir
 
         attachments = (
