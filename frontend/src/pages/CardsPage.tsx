@@ -1,6 +1,11 @@
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
-import { formatBRL, formatDateBR, todayISO, currentMonthISO } from "../lib/format";
+import {
+  formatBRL,
+  formatDateBR,
+  todayISO,
+  currentMonthISO,
+} from "../lib/format";
 import type { Card, Account, InvoiceSummary, Category } from "../types";
 
 export function CardsPage() {
@@ -42,7 +47,9 @@ export function CardsPage() {
         setPayAccountId(accRes.data[0].id.toString());
       }
       if (selectedCard) {
-        const fresh = cardsRes.data.find((c: Card) => c.id === selectedCard.id);
+        const fresh = cardsRes.data.find(
+          (c: Card) => c.id === selectedCard.id
+        );
         if (fresh) setSelectedCard(fresh);
       }
     } catch {
@@ -56,7 +63,9 @@ export function CardsPage() {
 
   async function loadInvoice(cardId: number, month: string) {
     try {
-      const res = await api.get(`/cards/${cardId}/invoice?month_year=${month}`);
+      const res = await api.get(
+        `/cards/${cardId}/invoice?month_year=${month}`
+      );
       setInvoice(res.data);
     } catch {
       setError("Erro ao carregar fatura.");
@@ -167,7 +176,6 @@ export function CardsPage() {
         </div>
       )}
 
-      {/* Formulário de criação */}
       <form
         onSubmit={handleCreate}
         className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm grid grid-cols-1 md:grid-cols-6 gap-4 items-end"
@@ -252,7 +260,6 @@ export function CardsPage() {
         </div>
       </form>
 
-      {/* Grid de Cartões */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         {cards.map((card) => {
           const usagePct =
@@ -309,7 +316,6 @@ export function CardsPage() {
         })}
       </div>
 
-      {/* Painel da Fatura */}
       {selectedCard && (
         <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-6 mt-8">
           <div className="flex flex-col md:flex-row justify-between md:items-center gap-3 mb-6">
@@ -355,46 +361,49 @@ export function CardsPage() {
                 </div>
               </div>
 
-              <table className="w-full text-sm text-left mb-6">
-                <thead className="text-gray-500 border-b border-gray-200">
-                  <tr>
-                    <th className="pb-2">Data</th>
-                    <th className="pb-2">Descrição</th>
-                    <th className="pb-2 text-right">Valor</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {invoice.transactions.map((tx) => (
-                    <tr key={tx.id}>
-                      <td className="py-3 text-gray-500">
-                        {formatDateBR(tx.date)}
-                      </td>
-                      <td className="py-3 font-medium text-gray-800">
-                        {tx.description}
-                      </td>
-                      <td className="py-3 text-right font-semibold">
-                        {formatBRL(tx.amount)}
-                      </td>
-                    </tr>
-                  ))}
-                  {invoice.transactions.length === 0 && (
+              {/* ✅ Tabela da fatura agora com scroll horizontal */}
+              <div className="overflow-x-auto mb-6">
+                <table className="w-full text-sm text-left">
+                  <thead className="text-gray-500 border-b border-gray-200">
                     <tr>
-                      <td
-                        colSpan={3}
-                        className="py-4 text-center text-gray-400"
-                      >
-                        Nenhuma compra nesta fatura. Use "+ Adicionar Compra"
-                        acima.
-                      </td>
+                      <th className="pb-2">Data</th>
+                      <th className="pb-2">Descrição</th>
+                      <th className="pb-2 text-right">Valor</th>
                     </tr>
-                  )}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody className="divide-y divide-gray-100">
+                    {invoice.transactions.map((tx) => (
+                      <tr key={tx.id}>
+                        <td className="py-3 text-gray-500 whitespace-nowrap">
+                          {formatDateBR(tx.date)}
+                        </td>
+                        <td className="py-3 font-medium text-gray-800">
+                          {tx.description}
+                        </td>
+                        <td className="py-3 text-right font-semibold whitespace-nowrap">
+                          {formatBRL(tx.amount)}
+                        </td>
+                      </tr>
+                    ))}
+                    {invoice.transactions.length === 0 && (
+                      <tr>
+                        <td
+                          colSpan={3}
+                          className="py-4 text-center text-gray-400"
+                        >
+                          Nenhuma compra nesta fatura. Use "+ Adicionar Compra"
+                          acima.
+                        </td>
+                      </tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
 
               {invoice.status === "open" &&
                 Number(invoice.total_amount) > 0 && (
-                  <div className="flex gap-4 items-end bg-green-50 p-4 rounded-lg border border-green-200">
-                    <div className="flex-1">
+                  <div className="flex flex-col md:flex-row gap-4 md:items-end bg-green-50 p-4 rounded-lg border border-green-200">
+                    <div className="flex-1 w-full">
                       <label className="block text-sm font-medium text-green-800 mb-1">
                         Pagar com a conta:
                       </label>
@@ -412,7 +421,7 @@ export function CardsPage() {
                     </div>
                     <button
                       onClick={handlePayInvoice}
-                      className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-medium transition-colors"
+                      className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-medium transition-colors w-full md:w-auto"
                     >
                       Pagar Fatura
                     </button>
@@ -425,10 +434,9 @@ export function CardsPage() {
         </div>
       )}
 
-      {/* Modal Adicionar Compra */}
       {showPurchaseModal && selectedCard && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-xl shadow-xl max-w-md w-full">
+          <div className="bg-white rounded-xl shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
             <div className="p-6 border-b border-gray-200">
               <h2 className="text-xl font-semibold text-gray-900">
                 Adicionar Compra

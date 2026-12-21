@@ -485,7 +485,8 @@ export function TransactionsPage() {
             </select>
           </div>
 
-          <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
+          {/* ✅ Tabela agora com scroll horizontal */}
+          <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-x-auto">
             <table className="w-full text-sm text-left">
               <thead className="bg-gray-50 text-gray-600 border-b border-gray-200">
                 <tr>
@@ -644,7 +645,8 @@ export function TransactionsPage() {
       )}
 
       {view === "shared" && (
-        <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-hidden">
+        /* ✅ Tabela agora com scroll horizontal */
+        <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-x-auto">
           {receivedShares.length === 0 ? (
             <div className="text-center text-gray-500 py-12">
               Ninguém compartilhou despesas com você ainda.
