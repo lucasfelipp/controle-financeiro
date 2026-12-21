@@ -218,13 +218,14 @@ export function TransactionsPage() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto space-y-6">
-      <div className="flex justify-between items-center flex-wrap gap-3">
+    <div className="max-w-6xl mx-auto space-y-4 md:space-y-6">
+      {/* ✅ Header empilha no mobile */}
+      <div className="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-3">
         <h1 className="text-2xl font-semibold text-gray-900">Movimentações</h1>
-        <div className="flex gap-1 bg-gray-100 p-1 rounded-lg">
+        <div className="flex gap-1 bg-gray-100 p-1 rounded-lg self-start sm:self-auto">
           <button
             onClick={() => setView("mine")}
-            className={`px-4 py-1.5 text-sm font-medium rounded-md transition ${
+            className={`px-3 md:px-4 py-1.5 text-sm font-medium rounded-md transition ${
               view === "mine"
                 ? "bg-white text-green-700 shadow-sm"
                 : "text-gray-600 hover:text-gray-800"
@@ -234,7 +235,7 @@ export function TransactionsPage() {
           </button>
           <button
             onClick={() => setView("shared")}
-            className={`px-4 py-1.5 text-sm font-medium rounded-md transition ${
+            className={`px-3 md:px-4 py-1.5 text-sm font-medium rounded-md transition ${
               view === "shared"
                 ? "bg-white text-green-700 shadow-sm"
                 : "text-gray-600 hover:text-gray-800"
@@ -258,9 +259,10 @@ export function TransactionsPage() {
 
       {view === "mine" && (
         <>
+          {/* ✅ Form com padding/gap reduzidos no mobile */}
           <form
             onSubmit={handleSubmit}
-            className={`bg-white p-4 rounded-xl border shadow-sm grid grid-cols-1 md:grid-cols-6 gap-4 items-end ${
+            className={`bg-white p-3 md:p-4 rounded-xl border shadow-sm grid grid-cols-1 md:grid-cols-6 gap-3 md:gap-4 items-end ${
               editingId
                 ? "border-green-400 ring-1 ring-green-400"
                 : "border-gray-200"
@@ -356,12 +358,12 @@ export function TransactionsPage() {
               />
             </div>
 
-            {/* Forma de Pagamento */}
+            {/* ✅ Forma de Pagamento com flex-wrap */}
             <div className="md:col-span-2">
               <label className="block text-sm font-medium text-gray-700 mb-1">
                 Forma de Pagamento
               </label>
-              <div className="flex gap-2 h-[42px] items-center">
+              <div className="flex flex-wrap gap-x-4 gap-y-1 sm:h-[42px] sm:items-center pt-1">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="radio"
@@ -375,7 +377,7 @@ export function TransactionsPage() {
                   />
                   <span className="text-sm text-gray-700">Débito / Conta</span>
                 </label>
-                <label className="flex items-center gap-2 cursor-pointer ml-2">
+                <label className="flex items-center gap-2 cursor-pointer">
                   <input
                     type="radio"
                     name="payment_method"
@@ -464,18 +466,21 @@ export function TransactionsPage() {
             </div>
           </form>
 
-          <div className="flex gap-4 items-center bg-white p-3 rounded-xl border border-gray-200 shadow-sm">
-            <span className="text-sm font-medium text-gray-600">Filtros:</span>
+          {/* ✅ Filtros com flex-wrap */}
+          <div className="flex flex-wrap gap-2 sm:gap-4 items-center bg-white p-3 rounded-xl border border-gray-200 shadow-sm">
+            <span className="text-sm font-medium text-gray-600 hidden sm:inline">
+              Filtros:
+            </span>
             <input
               type="month"
               value={filterMonth}
               onChange={(e) => setFilterMonth(e.target.value)}
-              className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-green-500"
+              className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-green-500 flex-1 sm:flex-none min-w-0"
             />
             <select
               value={filterStatus}
               onChange={(e) => setFilterStatus(e.target.value)}
-              className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-green-500"
+              className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-green-500 flex-1 sm:flex-none min-w-0"
             >
               <option value="all">Todos os status</option>
               <option value="pending">Apenas Pendentes</option>
@@ -485,16 +490,26 @@ export function TransactionsPage() {
             </select>
           </div>
 
-          {/* ✅ Tabela agora com scroll horizontal */}
+          {/* ✅ Tabela com padding mais enxuto no mobile + botões com flex-wrap */}
           <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-x-auto">
             <table className="w-full text-sm text-left">
               <thead className="bg-gray-50 text-gray-600 border-b border-gray-200">
                 <tr>
-                  <th className="px-6 py-4 font-medium">Descrição</th>
-                  <th className="px-6 py-4 font-medium">Data</th>
-                  <th className="px-6 py-4 font-medium">Valor</th>
-                  <th className="px-6 py-4 font-medium">Status</th>
-                  <th className="px-6 py-4 font-medium text-right">Ações</th>
+                  <th className="px-3 md:px-6 py-3 md:py-4 font-medium">
+                    Descrição
+                  </th>
+                  <th className="px-3 md:px-6 py-3 md:py-4 font-medium">
+                    Data
+                  </th>
+                  <th className="px-3 md:px-6 py-3 md:py-4 font-medium">
+                    Valor
+                  </th>
+                  <th className="px-3 md:px-6 py-3 md:py-4 font-medium">
+                    Status
+                  </th>
+                  <th className="px-3 md:px-6 py-3 md:py-4 font-medium text-right">
+                    Ações
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-gray-100">
@@ -504,7 +519,7 @@ export function TransactionsPage() {
                     !tx.card_id;
                   return (
                     <tr key={tx.id} className="hover:bg-gray-50">
-                      <td className="px-6 py-4 font-medium text-gray-900">
+                      <td className="px-3 md:px-6 py-3 md:py-4 font-medium text-gray-900">
                         <div className="flex items-center gap-2 flex-wrap">
                           {tx.description}
                           {tx.card_id && (
@@ -531,11 +546,11 @@ export function TransactionsPage() {
                             </span>
                           )}
                       </td>
-                      <td className="px-6 py-4 text-gray-500">
+                      <td className="px-3 md:px-6 py-3 md:py-4 text-gray-500 whitespace-nowrap">
                         {formatDateBR(tx.transaction_date)}
                       </td>
                       <td
-                        className={`px-6 py-4 font-semibold ${
+                        className={`px-3 md:px-6 py-3 md:py-4 font-semibold whitespace-nowrap ${
                           tx.type === "income"
                             ? "text-green-600"
                             : "text-red-600"
@@ -543,54 +558,57 @@ export function TransactionsPage() {
                       >
                         {tx.type === "income" ? "+" : "-"} R$ {tx.amount}
                       </td>
-                      <td className="px-6 py-4">
+                      <td className="px-3 md:px-6 py-3 md:py-4">
                         <span
-                          className={`px-2.5 py-1 text-xs font-medium rounded-full ${statusBadgeClass(
+                          className={`px-2.5 py-1 text-xs font-medium rounded-full whitespace-nowrap ${statusBadgeClass(
                             tx.status
                           )}`}
                         >
                           {statusLabel(tx.status)}
                         </span>
                       </td>
-                      <td className="px-6 py-4 text-right space-x-3 whitespace-nowrap">
-                        {canPay && payingId !== tx.id && (
+                      {/* ✅ Ações com flex-wrap: em mobile pode quebrar em 2 linhas */}
+                      <td className="px-3 md:px-6 py-3 md:py-4 text-right">
+                        <div className="flex flex-wrap justify-end gap-x-3 gap-y-1">
+                          {canPay && payingId !== tx.id && (
+                            <button
+                              onClick={() => {
+                                setPayingId(tx.id);
+                                setPaymentValue("");
+                              }}
+                              className="text-sm font-medium text-green-600 hover:text-green-800"
+                            >
+                              Pagar
+                            </button>
+                          )}
+                          {tx.type === "expense" && (
+                            <button
+                              onClick={() => setSharingTx(tx)}
+                              className="text-sm font-medium text-purple-600 hover:text-purple-800"
+                            >
+                              Compartilhar
+                            </button>
+                          )}
                           <button
-                            onClick={() => {
-                              setPayingId(tx.id);
-                              setPaymentValue("");
-                            }}
-                            className="text-sm font-medium text-green-600 hover:text-green-800"
+                            onClick={() => setAttachingTx(tx)}
+                            className="text-sm font-medium text-gray-600 hover:text-gray-800"
+                            title="Anexar comprovante"
                           >
-                            Pagar
+                            📎
                           </button>
-                        )}
-                        {tx.type === "expense" && (
                           <button
-                            onClick={() => setSharingTx(tx)}
-                            className="text-sm font-medium text-purple-600 hover:text-purple-800"
+                            onClick={() => handleEditClick(tx)}
+                            className="text-sm font-medium text-blue-600 hover:text-blue-800"
                           >
-                            Compartilhar
+                            Editar
                           </button>
-                        )}
-                        <button
-                          onClick={() => setAttachingTx(tx)}
-                          className="text-sm font-medium text-gray-600 hover:text-gray-800"
-                          title="Anexar comprovante"
-                        >
-                          📎
-                        </button>
-                        <button
-                          onClick={() => handleEditClick(tx)}
-                          className="text-sm font-medium text-blue-600 hover:text-blue-800"
-                        >
-                          Editar
-                        </button>
-                        <button
-                          onClick={() => handleDelete(tx.id)}
-                          className="text-sm font-medium text-red-600 hover:text-red-800"
-                        >
-                          Excluir
-                        </button>
+                          <button
+                            onClick={() => handleDelete(tx.id)}
+                            className="text-sm font-medium text-red-600 hover:text-red-800"
+                          >
+                            Excluir
+                          </button>
+                        </div>
                       </td>
                     </tr>
                   );
@@ -598,31 +616,34 @@ export function TransactionsPage() {
 
                 {payingId && (
                   <tr className="bg-green-50 border-t border-green-200">
-                    <td colSpan={5} className="px-6 py-4">
-                      <div className="flex items-center gap-4">
+                    <td colSpan={5} className="px-3 md:px-6 py-3 md:py-4">
+                      {/* ✅ Pagamento inline com flex-wrap */}
+                      <div className="flex flex-wrap items-center gap-2 sm:gap-4">
                         <span className="text-sm font-medium text-green-800">
-                          Valor do pagamento para a transação #{payingId}:
+                          Valor do pagamento #{payingId}:
                         </span>
                         <input
                           type="number"
                           step="0.01"
-                          placeholder="Deixe vazio para pagar tudo"
+                          placeholder="Vazio = pagar tudo"
                           value={paymentValue}
                           onChange={(e) => setPaymentValue(e.target.value)}
-                          className="border border-green-300 rounded-lg px-3 py-1.5 text-sm w-48 focus:ring-2 focus:ring-green-500"
+                          className="border border-green-300 rounded-lg px-3 py-1.5 text-sm w-32 sm:w-48 focus:ring-2 focus:ring-green-500"
                         />
-                        <button
-                          onClick={() => confirmPayment(payingId)}
-                          className="bg-green-600 text-white px-4 py-1.5 rounded-lg text-sm font-medium"
-                        >
-                          Confirmar
-                        </button>
-                        <button
-                          onClick={() => setPayingId(null)}
-                          className="text-gray-500 text-sm hover:underline"
-                        >
-                          Cancelar
-                        </button>
+                        <div className="flex gap-2">
+                          <button
+                            onClick={() => confirmPayment(payingId)}
+                            className="bg-green-600 text-white px-4 py-1.5 rounded-lg text-sm font-medium"
+                          >
+                            Confirmar
+                          </button>
+                          <button
+                            onClick={() => setPayingId(null)}
+                            className="text-gray-500 text-sm hover:underline px-2"
+                          >
+                            Cancelar
+                          </button>
+                        </div>
                       </div>
                     </td>
                   </tr>
@@ -632,7 +653,7 @@ export function TransactionsPage() {
                   <tr>
                     <td
                       colSpan={5}
-                      className="px-6 py-8 text-center text-gray-500"
+                      className="px-3 md:px-6 py-6 md:py-8 text-center text-gray-500"
                     >
                       Nenhuma movimentação encontrada.
                     </td>
@@ -645,7 +666,6 @@ export function TransactionsPage() {
       )}
 
       {view === "shared" && (
-        /* ✅ Tabela agora com scroll horizontal */
         <div className="bg-white border border-gray-200 rounded-xl shadow-sm overflow-x-auto">
           {receivedShares.length === 0 ? (
             <div className="text-center text-gray-500 py-12">
@@ -655,13 +675,19 @@ export function TransactionsPage() {
             <table className="w-full text-sm text-left">
               <thead className="bg-gray-50 text-gray-600 border-b border-gray-200">
                 <tr>
-                  <th className="px-6 py-4 font-medium">Descrição</th>
-                  <th className="px-6 py-4 font-medium">Compartilhada por</th>
-                  <th className="px-6 py-4 font-medium">Data</th>
-                  <th className="px-6 py-4 font-medium text-right">
+                  <th className="px-3 md:px-6 py-3 md:py-4 font-medium">
+                    Descrição
+                  </th>
+                  <th className="px-3 md:px-6 py-3 md:py-4 font-medium">
+                    Compartilhada por
+                  </th>
+                  <th className="px-3 md:px-6 py-3 md:py-4 font-medium">
+                    Data
+                  </th>
+                  <th className="px-3 md:px-6 py-3 md:py-4 font-medium text-right">
                     Valor Total
                   </th>
-                  <th className="px-6 py-4 font-medium text-right">
+                  <th className="px-3 md:px-6 py-3 md:py-4 font-medium text-right">
                     Sua Parte
                   </th>
                 </tr>
@@ -669,22 +695,22 @@ export function TransactionsPage() {
               <tbody className="divide-y divide-gray-100">
                 {receivedShares.map((s) => (
                   <tr key={s.transaction_id} className="hover:bg-gray-50">
-                    <td className="px-6 py-4 font-medium text-gray-900">
+                    <td className="px-3 md:px-6 py-3 md:py-4 font-medium text-gray-900">
                       {s.description}
                     </td>
-                    <td className="px-6 py-4 text-gray-700">
+                    <td className="px-3 md:px-6 py-3 md:py-4 text-gray-700 whitespace-nowrap">
                       {s.owner_name}{" "}
                       <span className="text-xs text-gray-500">
                         @{s.owner_username}
                       </span>
                     </td>
-                    <td className="px-6 py-4 text-gray-500">
+                    <td className="px-3 md:px-6 py-3 md:py-4 text-gray-500 whitespace-nowrap">
                       {formatDateBR(s.transaction_date)}
                     </td>
-                    <td className="px-6 py-4 text-right text-gray-700">
+                    <td className="px-3 md:px-6 py-3 md:py-4 text-right text-gray-700 whitespace-nowrap">
                       R$ {s.total_amount}
                     </td>
-                    <td className="px-6 py-4 text-right font-semibold text-red-600">
+                    <td className="px-3 md:px-6 py-3 md:py-4 text-right font-semibold text-red-600 whitespace-nowrap">
                       R$ {s.my_share}
                     </td>
                   </tr>
