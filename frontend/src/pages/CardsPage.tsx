@@ -167,8 +167,10 @@ export function CardsPage() {
   const expenseCategories = categories.filter((c) => c.type === "expense");
 
   return (
-    <div className="max-w-5xl mx-auto space-y-6">
-      <h1 className="text-2xl font-semibold text-gray-900">Meus Cartões</h1>
+    <div className="max-w-5xl mx-auto space-y-4 md:space-y-6">
+      <h1 className="text-xl md:text-2xl font-semibold text-gray-900">
+        Meus Cartões
+      </h1>
 
       {error && (
         <div className="text-sm text-red-600 bg-red-50 p-3 rounded-lg">
@@ -176,9 +178,10 @@ export function CardsPage() {
         </div>
       )}
 
+      {/* Form de criação */}
       <form
         onSubmit={handleCreate}
-        className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm grid grid-cols-1 md:grid-cols-6 gap-4 items-end"
+        className="bg-white p-3 md:p-5 rounded-xl border border-gray-200 shadow-sm grid grid-cols-1 md:grid-cols-6 gap-3 md:gap-4 items-end"
       >
         <div className="md:col-span-2">
           <label className="block text-sm font-medium text-gray-700 mb-1">
@@ -260,7 +263,8 @@ export function CardsPage() {
         </div>
       </form>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {/* Grid de cartões */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
         {cards.map((card) => {
           const usagePct =
             Number(card.total_limit) > 0
@@ -276,24 +280,28 @@ export function CardsPage() {
                 setSelectedCard(card);
                 loadInvoice(card.id, invoiceMonth);
               }}
-              className={`cursor-pointer rounded-2xl p-6 text-white shadow-lg relative overflow-hidden transition-transform hover:scale-[1.02] ${
+              className={`cursor-pointer rounded-2xl p-4 md:p-6 text-white shadow-lg relative overflow-hidden transition-transform hover:scale-[1.02] ${
                 selectedCard?.id === card.id ? "ring-4 ring-green-400" : ""
               }`}
               style={{ backgroundColor: card.color || "#374151" }}
             >
-              <div className="flex justify-between items-start mb-4 relative z-10">
-                <div>
-                  <h3 className="font-semibold text-lg">{card.name}</h3>
-                  <p className="text-sm opacity-80">{card.institution}</p>
+              <div className="flex justify-between items-start mb-3 md:mb-4 relative z-10 gap-2">
+                <div className="min-w-0">
+                  <h3 className="font-semibold text-base md:text-lg truncate">
+                    {card.name}
+                  </h3>
+                  <p className="text-xs md:text-sm opacity-80 truncate">
+                    {card.institution}
+                  </p>
                 </div>
-                <div className="text-right text-xs opacity-80">
+                <div className="text-right text-[10px] md:text-xs opacity-80 flex-shrink-0">
                   <p>Fecha dia {card.closing_day}</p>
                   <p>Vence dia {card.due_day}</p>
                 </div>
               </div>
 
-              <div className="mb-4 relative z-10">
-                <div className="flex justify-between text-xs opacity-90 mb-1">
+              <div className="mb-3 md:mb-4 relative z-10">
+                <div className="flex flex-wrap justify-between gap-x-2 gap-y-0.5 text-[11px] md:text-xs opacity-90 mb-1">
                   <span>Usado: {formatBRL(card.used_limit)}</span>
                   <span>Disponível: {formatBRL(card.available_limit)}</span>
                 </div>
@@ -303,23 +311,26 @@ export function CardsPage() {
                     style={{ width: `${usagePct}%` }}
                   />
                 </div>
-                <p className="text-xs opacity-70 mt-1">
+                <p className="text-[10px] md:text-xs opacity-70 mt-1">
                   Limite total: {formatBRL(card.total_limit)}
                 </p>
               </div>
 
               <div className="flex justify-between items-end relative z-10">
-                <div className="text-2xl font-bold italic opacity-80">VISA</div>
+                <div className="text-xl md:text-2xl font-bold italic opacity-80">
+                  VISA
+                </div>
               </div>
             </div>
           );
         })}
       </div>
 
+      {/* Painel da fatura */}
       {selectedCard && (
-        <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-6 mt-8">
-          <div className="flex flex-col md:flex-row justify-between md:items-center gap-3 mb-6">
-            <h2 className="text-xl font-bold text-gray-800">
+        <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-4 md:p-6 mt-4 md:mt-8">
+          <div className="flex flex-col md:flex-row justify-between md:items-center gap-3 mb-4 md:mb-6">
+            <h2 className="text-lg md:text-xl font-bold text-gray-800">
               Fatura: {selectedCard.name}
             </h2>
             <div className="flex gap-2 items-center flex-wrap">
@@ -327,7 +338,7 @@ export function CardsPage() {
                 type="month"
                 value={invoiceMonth}
                 onChange={(e) => setInvoiceMonth(e.target.value)}
-                className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-green-500"
+                className="border border-gray-300 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-green-500 flex-1 md:flex-none min-w-0"
               />
               <button
                 onClick={() => setShowPurchaseModal(true)}
@@ -340,17 +351,21 @@ export function CardsPage() {
 
           {invoice ? (
             <>
-              <div className="flex justify-between items-center bg-gray-50 p-4 rounded-lg border border-gray-100 mb-6">
+              <div className="flex justify-between items-center bg-gray-50 p-3 md:p-4 rounded-lg border border-gray-100 mb-4 md:mb-6">
                 <div>
-                  <p className="text-sm text-gray-500">Total da Fatura</p>
-                  <p className="text-2xl font-bold text-gray-900">
+                  <p className="text-xs md:text-sm text-gray-500">
+                    Total da Fatura
+                  </p>
+                  <p className="text-xl md:text-2xl font-bold text-gray-900">
                     {formatBRL(invoice.total_amount)}
                   </p>
                 </div>
                 <div className="text-right">
-                  <p className="text-sm text-gray-500 mb-1">Status</p>
+                  <p className="text-xs md:text-sm text-gray-500 mb-1">
+                    Status
+                  </p>
                   <span
-                    className={`px-3 py-1 rounded-full text-sm font-medium ${
+                    className={`px-3 py-1 rounded-full text-xs md:text-sm font-medium ${
                       invoice.status === "paid"
                         ? "bg-green-100 text-green-800"
                         : "bg-yellow-100 text-yellow-800"
@@ -361,8 +376,7 @@ export function CardsPage() {
                 </div>
               </div>
 
-              {/* ✅ Tabela da fatura agora com scroll horizontal */}
-              <div className="overflow-x-auto mb-6">
+              <div className="overflow-x-auto mb-4 md:mb-6">
                 <table className="w-full text-sm text-left">
                   <thead className="text-gray-500 border-b border-gray-200">
                     <tr>
@@ -374,13 +388,13 @@ export function CardsPage() {
                   <tbody className="divide-y divide-gray-100">
                     {invoice.transactions.map((tx) => (
                       <tr key={tx.id}>
-                        <td className="py-3 text-gray-500 whitespace-nowrap">
+                        <td className="py-2 md:py-3 text-gray-500 whitespace-nowrap">
                           {formatDateBR(tx.date)}
                         </td>
-                        <td className="py-3 font-medium text-gray-800">
+                        <td className="py-2 md:py-3 font-medium text-gray-800">
                           {tx.description}
                         </td>
-                        <td className="py-3 text-right font-semibold whitespace-nowrap">
+                        <td className="py-2 md:py-3 text-right font-semibold whitespace-nowrap">
                           {formatBRL(tx.amount)}
                         </td>
                       </tr>
@@ -402,7 +416,7 @@ export function CardsPage() {
 
               {invoice.status === "open" &&
                 Number(invoice.total_amount) > 0 && (
-                  <div className="flex flex-col md:flex-row gap-4 md:items-end bg-green-50 p-4 rounded-lg border border-green-200">
+                  <div className="flex flex-col md:flex-row gap-3 md:gap-4 md:items-end bg-green-50 p-3 md:p-4 rounded-lg border border-green-200">
                     <div className="flex-1 w-full">
                       <label className="block text-sm font-medium text-green-800 mb-1">
                         Pagar com a conta:
@@ -434,18 +448,19 @@ export function CardsPage() {
         </div>
       )}
 
+      {/* Modal Adicionar Compra */}
       {showPurchaseModal && selectedCard && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-6 border-b border-gray-200">
-              <h2 className="text-xl font-semibold text-gray-900">
+            <div className="p-4 md:p-6 border-b border-gray-200">
+              <h2 className="text-lg md:text-xl font-semibold text-gray-900">
                 Adicionar Compra
               </h2>
               <p className="text-sm text-gray-500 mt-1">
                 Cartão: <strong>{selectedCard.name}</strong>
               </p>
             </div>
-            <form onSubmit={handleAddPurchase} className="p-6 space-y-4">
+            <form onSubmit={handleAddPurchase} className="p-4 md:p-6 space-y-3 md:space-y-4">
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Descrição
@@ -459,7 +474,7 @@ export function CardsPage() {
                 />
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div>
+                <div className="min-w-0">
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Valor (R$)
                   </label>
@@ -472,7 +487,7 @@ export function CardsPage() {
                     className="w-full border border-gray-300 rounded-lg px-3 py-2 focus:ring-2 focus:ring-green-500"
                   />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <label className="block text-sm font-medium text-gray-700 mb-1">
                     Data
                   </label>
@@ -513,7 +528,7 @@ export function CardsPage() {
                 fatura.
               </div>
 
-              <div className="flex justify-end gap-2 pt-2">
+              <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => {
@@ -523,14 +538,14 @@ export function CardsPage() {
                     setPurchaseCategory("");
                     setPurchaseDate(todayISO());
                   }}
-                  className="px-4 py-2 text-sm text-gray-600 hover:text-gray-800"
+                  className="px-4 py-2 text-sm text-gray-600 hover:text-gray-800 w-full sm:w-auto"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={addingPurchase}
-                  className="bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white px-6 py-2 rounded-lg font-medium text-sm"
+                  className="bg-green-600 hover:bg-green-700 disabled:opacity-50 text-white px-6 py-2 rounded-lg font-medium text-sm w-full sm:w-auto"
                 >
                   {addingPurchase ? "Adicionando..." : "Adicionar Compra"}
                 </button>
