@@ -1,6 +1,13 @@
 import { useEffect, useState } from "react";
 import {
-  BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  Tooltip,
+  ResponsiveContainer,
+  CartesianGrid,
+  Legend,
 } from "recharts";
 import { api } from "../lib/api";
 import { formatBRL, formatDateBR } from "../lib/format";
@@ -19,9 +26,11 @@ function StatCard({
   sub?: string;
 }) {
   return (
-    <div className="bg-white rounded-xl border border-gray-200 p-6 shadow-sm">
-      <p className="text-sm font-medium text-gray-500 mb-2">{label}</p>
-      <p className={`text-2xl font-semibold ${color}`}>{value}</p>
+    <div className="bg-white rounded-xl border border-gray-200 p-4 md:p-6 shadow-sm">
+      <p className="text-xs md:text-sm font-medium text-gray-500 mb-1 md:mb-2">
+        {label}
+      </p>
+      <p className={`text-xl md:text-2xl font-semibold ${color}`}>{value}</p>
       {sub && <p className="text-xs text-gray-400 mt-1">{sub}</p>}
     </div>
   );
@@ -77,14 +86,14 @@ export function DashboardPage() {
     (data.shared_sent && data.shared_sent.count > 0);
 
   return (
-    <div className="max-w-7xl mx-auto space-y-8">
+    <div className="max-w-7xl mx-auto space-y-4 md:space-y-8">
       {/* Cabeçalho + Filtro */}
-      <div className="flex flex-col md:flex-row justify-between md:items-end gap-4">
+      <div className="flex flex-col md:flex-row justify-between md:items-end gap-3 md:gap-4">
         <div>
-          <h1 className="text-2xl font-semibold text-gray-900">
+          <h1 className="text-xl md:text-2xl font-semibold text-gray-900">
             Olá, {user?.name}!
           </h1>
-          <p className="text-gray-500 text-sm mt-1">
+          <p className="text-gray-500 text-xs md:text-sm mt-1">
             Aqui está o resumo da sua vida financeira hoje.
           </p>
         </div>
@@ -107,8 +116,8 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* Cards Principais */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+      {/* Cards Principais — 2 colunas no mobile, 5 no desktop */}
+      <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4">
         <StatCard
           label="Saldo Disponível"
           value={formatBRL(indicators.current_balance)}
@@ -152,24 +161,43 @@ export function DashboardPage() {
       </div>
 
       {/* Linha 2: Evolução 6 meses + Fixas x Variáveis / Atenção */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm lg:col-span-2">
-          <h2 className="text-lg font-semibold text-gray-800 mb-4">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
+        <div className="bg-white p-4 md:p-6 rounded-xl border border-gray-200 shadow-sm lg:col-span-2">
+          <h2 className="text-base md:text-lg font-semibold text-gray-800 mb-3 md:mb-4">
             Evolução Financeira (Últimos 6 Meses)
           </h2>
-          <div className="h-72 w-full">
+          <div className="h-56 md:h-72 w-full">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart
                 data={evolutionChartData}
                 margin={{ top: 10, right: 10, left: 10, bottom: 0 }}
               >
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
-                <XAxis dataKey="label" axisLine={false} tickLine={false} tick={{ fill: "#6b7280", fontSize: 12 }} />
-                <YAxis axisLine={false} tickLine={false} tick={{ fill: "#6b7280", fontSize: 12 }} tickFormatter={(val) => `R$${val}`} />
+                <CartesianGrid
+                  strokeDasharray="3 3"
+                  vertical={false}
+                  stroke="#f3f4f6"
+                />
+                <XAxis
+                  dataKey="label"
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: "#6b7280", fontSize: 11 }}
+                />
+                <YAxis
+                  axisLine={false}
+                  tickLine={false}
+                  tick={{ fill: "#6b7280", fontSize: 11 }}
+                  tickFormatter={(val) => `R$${val}`}
+                  width={50}
+                />
                 <Tooltip
                   formatter={(value) => formatBRL(Number(value))}
                   cursor={{ fill: "#f3f4f6" }}
-                  contentStyle={{ borderRadius: "8px", border: "none", boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)" }}
+                  contentStyle={{
+                    borderRadius: "8px",
+                    border: "none",
+                    boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                  }}
                 />
                 <Legend />
                 <Bar dataKey="Receitas" fill="#059669" radius={[4, 4, 0, 0]} />
@@ -179,62 +207,83 @@ export function DashboardPage() {
           </div>
         </div>
 
-        <div className="space-y-6">
-          <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-            <h2 className="text-lg font-semibold text-gray-800 mb-4">
+        <div className="space-y-4 md:space-y-6">
+          <div className="bg-white p-4 md:p-6 rounded-xl border border-gray-200 shadow-sm">
+            <h2 className="text-base md:text-lg font-semibold text-gray-800 mb-3 md:mb-4">
               Despesas Fixas x Variáveis
             </h2>
             <div className="space-y-3">
               <div>
                 <div className="flex justify-between text-sm mb-1">
                   <span className="text-gray-600">Fixas (recorrentes)</span>
-                  <span className="font-semibold text-gray-800">{formatBRL(fixedVal)}</span>
+                  <span className="font-semibold text-gray-800">
+                    {formatBRL(fixedVal)}
+                  </span>
                 </div>
                 <div className="w-full bg-gray-100 rounded-full h-2">
-                  <div className="bg-blue-600 h-2 rounded-full" style={{ width: `${fixedPct}%` }} />
+                  <div
+                    className="bg-blue-600 h-2 rounded-full"
+                    style={{ width: `${fixedPct}%` }}
+                  />
                 </div>
               </div>
               <div>
                 <div className="flex justify-between text-sm mb-1">
                   <span className="text-gray-600">Variáveis (avulsas)</span>
-                  <span className="font-semibold text-gray-800">{formatBRL(variableVal)}</span>
+                  <span className="font-semibold text-gray-800">
+                    {formatBRL(variableVal)}
+                  </span>
                 </div>
                 <div className="w-full bg-gray-100 rounded-full h-2">
-                  <div className="bg-orange-500 h-2 rounded-full" style={{ width: `${variablePct}%` }} />
+                  <div
+                    className="bg-orange-500 h-2 rounded-full"
+                    style={{ width: `${variablePct}%` }}
+                  />
                 </div>
               </div>
             </div>
           </div>
 
-          <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-            <h2 className="text-lg font-semibold text-gray-800 mb-4">Atenção</h2>
+          <div className="bg-white p-4 md:p-6 rounded-xl border border-gray-200 shadow-sm">
+            <h2 className="text-base md:text-lg font-semibold text-gray-800 mb-3 md:mb-4">
+              Atenção
+            </h2>
             <div className="space-y-3">
               <div className="flex justify-between items-center p-3 bg-yellow-50 rounded-lg border border-yellow-100">
-                <span className="text-sm font-medium text-yellow-800">Despesas Pendentes</span>
-                <span className="font-semibold text-yellow-800">{formatBRL(indicators.expenses_pending)}</span>
+                <span className="text-sm font-medium text-yellow-800">
+                  Despesas Pendentes
+                </span>
+                <span className="font-semibold text-yellow-800">
+                  {formatBRL(indicators.expenses_pending)}
+                </span>
               </div>
               <div className="flex justify-between items-center p-3 bg-red-50 rounded-lg border border-red-100">
-                <span className="text-sm font-medium text-red-800">Despesas Atrasadas</span>
-                <span className="font-semibold text-red-800">{formatBRL(indicators.expenses_overdue)}</span>
+                <span className="text-sm font-medium text-red-800">
+                  Despesas Atrasadas
+                </span>
+                <span className="font-semibold text-red-800">
+                  {formatBRL(indicators.expenses_overdue)}
+                </span>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      {/* ✅ NOVO: Compartilhamento */}
+      {/* Compartilhamento */}
       {hasShared && (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
           {data.shared_received && data.shared_received.count > 0 && (
-            <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-              <h2 className="text-lg font-semibold text-gray-800 mb-3">
+            <div className="bg-white p-4 md:p-6 rounded-xl border border-gray-200 shadow-sm">
+              <h2 className="text-base md:text-lg font-semibold text-gray-800 mb-2 md:mb-3">
                 Você deve a outros
               </h2>
-              <p className="text-3xl font-semibold text-red-600 mb-1">
+              <p className="text-2xl md:text-3xl font-semibold text-red-600 mb-1">
                 {formatBRL(data.shared_received.total)}
               </p>
-              <p className="text-xs text-gray-500 mb-4">
-                em {data.shared_received.count} despesa(s) compartilhada(s) com você
+              <p className="text-xs text-gray-500 mb-3 md:mb-4">
+                em {data.shared_received.count} despesa(s) compartilhada(s) com
+                você
               </p>
               <ul className="divide-y divide-gray-100">
                 {data.shared_received.items.map((item) => (
@@ -251,7 +300,7 @@ export function DashboardPage() {
                         {formatBRL(item.total_amount)}
                       </p>
                     </div>
-                    <span className="font-semibold text-red-600 whitespace-nowrap">
+                    <span className="font-semibold text-red-600 whitespace-nowrap ml-2">
                       {formatBRL(item.my_share)}
                     </span>
                   </li>
@@ -261,14 +310,14 @@ export function DashboardPage() {
           )}
 
           {data.shared_sent && data.shared_sent.count > 0 && (
-            <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-              <h2 className="text-lg font-semibold text-gray-800 mb-3">
+            <div className="bg-white p-4 md:p-6 rounded-xl border border-gray-200 shadow-sm">
+              <h2 className="text-base md:text-lg font-semibold text-gray-800 mb-2 md:mb-3">
                 Devem a você
               </h2>
-              <p className="text-3xl font-semibold text-green-600 mb-1">
+              <p className="text-2xl md:text-3xl font-semibold text-green-600 mb-1">
                 {formatBRL(data.shared_sent.total_others_share)}
               </p>
-              <p className="text-xs text-gray-500 mb-4">
+              <p className="text-xs text-gray-500 mb-3 md:mb-4">
                 em {data.shared_sent.count} despesa(s) que você compartilhou
               </p>
               <ul className="divide-y divide-gray-100">
@@ -286,7 +335,7 @@ export function DashboardPage() {
                         {formatBRL(item.my_portion)}
                       </p>
                     </div>
-                    <span className="font-semibold text-green-600 whitespace-nowrap">
+                    <span className="font-semibold text-green-600 whitespace-nowrap ml-2">
                       {formatBRL(item.others_share)}
                     </span>
                   </li>
@@ -298,36 +347,63 @@ export function DashboardPage() {
       )}
 
       {/* Linha 3: Despesas por Categoria + Orçamentos em Alerta */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm lg:col-span-2">
-          <h2 className="text-lg font-semibold text-gray-800 mb-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
+        <div className="bg-white p-4 md:p-6 rounded-xl border border-gray-200 shadow-sm lg:col-span-2">
+          <h2 className="text-base md:text-lg font-semibold text-gray-800 mb-3 md:mb-6">
             Despesas por Categoria
           </h2>
           {categoryChartData.length === 0 ? (
-            <div className="h-64 flex items-center justify-center text-gray-400">
+            <div className="h-56 md:h-64 flex items-center justify-center text-gray-400">
               Nenhuma despesa registrada neste mês.
             </div>
           ) : (
-            <div className="h-64 w-full">
+            <div className="h-56 md:h-64 w-full">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={categoryChartData} margin={{ top: 10, right: 10, left: 20, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f3f4f6" />
-                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{ fill: "#6b7280", fontSize: 12 }} />
-                  <YAxis axisLine={false} tickLine={false} tick={{ fill: "#6b7280", fontSize: 12 }} tickFormatter={(val) => `R$${val}`} />
+                <BarChart
+                  data={categoryChartData}
+                  margin={{ top: 10, right: 10, left: 10, bottom: 0 }}
+                >
+                  <CartesianGrid
+                    strokeDasharray="3 3"
+                    vertical={false}
+                    stroke="#f3f4f6"
+                  />
+                  <XAxis
+                    dataKey="name"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fill: "#6b7280", fontSize: 11 }}
+                  />
+                  <YAxis
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fill: "#6b7280", fontSize: 11 }}
+                    tickFormatter={(val) => `R$${val}`}
+                    width={50}
+                  />
                   <Tooltip
                     formatter={(value) => formatBRL(Number(value))}
                     cursor={{ fill: "#f3f4f6" }}
-                    contentStyle={{ borderRadius: "8px", border: "none", boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)" }}
+                    contentStyle={{
+                      borderRadius: "8px",
+                      border: "none",
+                      boxShadow: "0 4px 6px -1px rgba(0, 0, 0, 0.1)",
+                    }}
                   />
-                  <Bar dataKey="total" fill="#047857" radius={[4, 4, 0, 0]} maxBarSize={50} />
+                  <Bar
+                    dataKey="total"
+                    fill="#047857"
+                    radius={[4, 4, 0, 0]}
+                    maxBarSize={50}
+                  />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           )}
         </div>
 
-        <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-          <h2 className="text-lg font-semibold text-gray-800 mb-4">
+        <div className="bg-white p-4 md:p-6 rounded-xl border border-gray-200 shadow-sm">
+          <h2 className="text-base md:text-lg font-semibold text-gray-800 mb-3 md:mb-4">
             Orçamentos em Alerta
           </h2>
           {data.budget_alerts.length === 0 ? (
@@ -342,13 +418,21 @@ export function DashboardPage() {
                     <span className="font-medium text-gray-800">
                       {b.category_name}
                     </span>
-                    <span className={`font-semibold ${b.percentage >= 100 ? "text-red-600" : "text-orange-600"}`}>
+                    <span
+                      className={`font-semibold ${
+                        b.percentage >= 100
+                          ? "text-red-600"
+                          : "text-orange-600"
+                      }`}
+                    >
                       {b.percentage}%
                     </span>
                   </div>
                   <div className="w-full bg-gray-100 rounded-full h-2">
                     <div
-                      className={`h-2 rounded-full ${b.percentage >= 100 ? "bg-red-500" : "bg-orange-500"}`}
+                      className={`h-2 rounded-full ${
+                        b.percentage >= 100 ? "bg-red-500" : "bg-orange-500"
+                      }`}
                       style={{ width: `${Math.min(b.percentage, 100)}%` }}
                     />
                   </div>
@@ -363,9 +447,9 @@ export function DashboardPage() {
       </div>
 
       {/* Linha 4: Próximos Vencimentos + Últimas Movimentações */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-          <h2 className="text-lg font-semibold text-gray-800 mb-4">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
+        <div className="bg-white p-4 md:p-6 rounded-xl border border-gray-200 shadow-sm">
+          <h2 className="text-base md:text-lg font-semibold text-gray-800 mb-3 md:mb-4">
             Próximos Vencimentos (7 dias)
           </h2>
           {data.upcoming_bills.length === 0 ? (
@@ -375,9 +459,14 @@ export function DashboardPage() {
           ) : (
             <ul className="divide-y divide-gray-100">
               {data.upcoming_bills.map((bill) => (
-                <li key={bill.id} className="py-3 flex justify-between items-center text-sm">
+                <li
+                  key={bill.id}
+                  className="py-2 md:py-3 flex justify-between items-center text-sm"
+                >
                   <div>
-                    <p className="font-medium text-gray-800">{bill.description}</p>
+                    <p className="font-medium text-gray-800">
+                      {bill.description}
+                    </p>
                     <p className="text-xs text-gray-500">
                       Vence em {formatDateBR(bill.due_date)}
                     </p>
@@ -402,8 +491,8 @@ export function DashboardPage() {
           )}
         </div>
 
-        <div className="bg-white p-6 rounded-xl border border-gray-200 shadow-sm">
-          <h2 className="text-lg font-semibold text-gray-800 mb-4">
+        <div className="bg-white p-4 md:p-6 rounded-xl border border-gray-200 shadow-sm">
+          <h2 className="text-base md:text-lg font-semibold text-gray-800 mb-3 md:mb-4">
             Últimas Movimentações
           </h2>
           {data.recent_transactions.length === 0 ? (
@@ -413,12 +502,21 @@ export function DashboardPage() {
           ) : (
             <ul className="divide-y divide-gray-100">
               {data.recent_transactions.map((tx) => (
-                <li key={tx.id} className="py-3 flex justify-between items-center text-sm">
+                <li
+                  key={tx.id}
+                  className="py-2 md:py-3 flex justify-between items-center text-sm"
+                >
                   <div>
                     <p className="font-medium text-gray-800">{tx.description}</p>
-                    <p className="text-xs text-gray-500">{formatDateBR(tx.date)}</p>
+                    <p className="text-xs text-gray-500">
+                      {formatDateBR(tx.date)}
+                    </p>
                   </div>
-                  <span className={`font-semibold ${tx.type === "income" ? "text-green-600" : "text-red-600"}`}>
+                  <span
+                    className={`font-semibold whitespace-nowrap ml-2 ${
+                      tx.type === "income" ? "text-green-600" : "text-red-600"
+                    }`}
+                  >
                     {tx.type === "income" ? "+" : "-"} {formatBRL(tx.amount)}
                   </span>
                 </li>
@@ -431,15 +529,21 @@ export function DashboardPage() {
       {/* Linha 5: Resumo dos Cartões */}
       {data.cards_summary.length > 0 && (
         <div>
-          <h2 className="text-lg font-semibold text-gray-800 mb-4">
+          <h2 className="text-base md:text-lg font-semibold text-gray-800 mb-3 md:mb-4">
             Resumo dos Cartões
           </h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 md:gap-4">
             {data.cards_summary.map((card) => {
               const limit = Number(card.total_limit) || 1;
-              const usedPct = Math.min((Number(card.used_limit) / limit) * 100, 100);
+              const usedPct = Math.min(
+                (Number(card.used_limit) / limit) * 100,
+                100
+              );
               return (
-                <div key={card.card_id} className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
+                <div
+                  key={card.card_id}
+                  className="bg-white p-4 md:p-5 rounded-xl border border-gray-200 shadow-sm"
+                >
                   <div className="flex justify-between items-center mb-3">
                     <h3 className="font-semibold text-gray-800">{card.name}</h3>
                     <span className="text-xs text-gray-500">
