@@ -44,6 +44,7 @@ export interface Transaction {
   notes: string | null;
   shares_count: number;
   attachments_count: number;
+  is_invoice_payment: boolean; // ✅ NOVO
   created_at: string;
 }
 
@@ -218,6 +219,7 @@ export interface InvoiceSummary {
   card_id: number;
   month_year: string;
   total_amount: string;
+  pending_amount: string; // ✅ NOVO
   status: "open" | "paid";
   transactions: InvoiceTransaction[];
 }

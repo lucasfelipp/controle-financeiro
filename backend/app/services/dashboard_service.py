@@ -142,7 +142,9 @@ class DashboardService:
                 Transaction.competence_date >= start,
                 Transaction.competence_date < end,
                 Transaction.status != "cancelled",
-                Transaction.card_id == None,
+                # ✅ Inclui compras do cartão (que têm categoria real) e exclui
+                # os pagamentos de fatura (que não são "spending" novo).
+                Transaction.is_invoice_payment == False,  # noqa: E712
             )
         )
         if account_id:

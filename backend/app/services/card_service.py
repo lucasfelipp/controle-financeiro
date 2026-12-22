@@ -1,6 +1,5 @@
 from datetime import date
 from decimal import Decimal
-from fastapi import HTTPException
 from sqlalchemy import func
 from sqlalchemy.orm import Session
 from app.models.card import Card
@@ -71,6 +70,13 @@ class CardService:
         )
 
         total = sum((Decimal(str(tx.amount)) for tx in txs), Decimal("0.00"))
+
+        # ✅ NOVO: quanto ainda falta pagar (só transações pendentes/atrasadas)
+        pending = Decimal("0.00")
+        for tx in txs:
+            if tx.status in ("pending", "overdue"):
+                pending += Decimal(str(tx.amount)) - Decimal(str(tx.paid_amount))
+
         is_paid = all(tx.status in ("paid", "received") for tx in txs) if txs else False
         status = "paid" if is_paid else "open"
 
@@ -78,6 +84,7 @@ class CardService:
             "card_id": card_id,
             "month_year": month_year,
             "total_amount": total,
+            "pending_amount": pending,
             "status": status,
             "transactions": [
                 {
@@ -94,7 +101,10 @@ class CardService:
         self, user_id: int, card_id: int, account_id: int, month_year: str
     ) -> bool:
         invoice = self.get_invoice(user_id, card_id, month_year)
-        if invoice["status"] == "paid" or invoice["total_amount"] <= 0:
+
+        # ✅ CORRIGIDO: cobra só o que ainda está pendente
+        pending = Decimal(str(invoice.get("pending_amount", "0.00")))
+        if pending <= 0:
             return False
 
         card = self.db.query(Card).filter(Card.id == card_id).first()
@@ -104,21 +114,23 @@ class CardService:
             account_id=account_id,
             type="expense",
             description=f"Pagamento Fatura {card.name} - {month_year}",
-            amount=invoice["total_amount"],
-            paid_amount=invoice["total_amount"],
+            amount=pending,
+            paid_amount=pending,
             transaction_date=date.today(),
             competence_date=date.today(),
             status="paid",
+            is_invoice_payment=True,  # ✅ NOVO
         )
         self.db.add(payment_tx)
 
+        # ✅ CORRIGIDO: só marca como pago as transações que ainda estavam pendentes
         for tx_data in invoice["transactions"]:
             tx = (
                 self.db.query(Transaction)
                 .filter(Transaction.id == tx_data["id"])
                 .first()
             )
-            if tx:
+            if tx and tx.status in ("pending", "overdue"):
                 tx.status = "paid"
                 tx.paid_amount = tx.amount
 

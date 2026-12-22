@@ -46,6 +46,7 @@ class TransactionOut(TransactionBase):
     status: str
     shares_count: int = 0
     attachments_count: int = 0
+    is_invoice_payment: bool = False
     created_at: datetime
 
 

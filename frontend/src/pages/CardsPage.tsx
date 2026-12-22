@@ -99,20 +99,21 @@ export function CardsPage() {
     }
   }
 
+  // ✅ CORRIGIDO: cobra só o valor pendente da fatura
   async function handlePayInvoice() {
     if (
       !selectedCard ||
       !invoice ||
       invoice.status === "paid" ||
-      Number(invoice.total_amount) === 0
+      Number(invoice.pending_amount) === 0
     )
       return;
 
     if (
       !window.confirm(
-        `Confirmar o pagamento da fatura de ${formatBRL(
-          invoice.total_amount
-        )} usando a conta bancária?`
+        `Confirmar o pagamento de ${formatBRL(
+          invoice.pending_amount
+        )} (valor pendente da fatura) usando a conta bancária?`
       )
     )
       return;
@@ -178,7 +179,6 @@ export function CardsPage() {
         </div>
       )}
 
-      {/* Form de criação */}
       <form
         onSubmit={handleCreate}
         className="bg-white p-3 md:p-5 rounded-xl border border-gray-200 shadow-sm grid grid-cols-1 md:grid-cols-6 gap-3 md:gap-4 items-end"
@@ -263,7 +263,6 @@ export function CardsPage() {
         </div>
       </form>
 
-      {/* Grid de cartões */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
         {cards.map((card) => {
           const usagePct =
@@ -326,7 +325,6 @@ export function CardsPage() {
         })}
       </div>
 
-      {/* Painel da fatura */}
       {selectedCard && (
         <div className="bg-white border border-gray-200 rounded-xl shadow-sm p-4 md:p-6 mt-4 md:mt-8">
           <div className="flex flex-col md:flex-row justify-between md:items-center gap-3 mb-4 md:mb-6">
@@ -359,6 +357,14 @@ export function CardsPage() {
                   <p className="text-xl md:text-2xl font-bold text-gray-900">
                     {formatBRL(invoice.total_amount)}
                   </p>
+                  {Number(invoice.pending_amount) > 0 &&
+                    invoice.status === "open" &&
+                    Number(invoice.pending_amount) <
+                      Number(invoice.total_amount) && (
+                      <p className="text-xs text-orange-600 mt-1">
+                        Pendente: {formatBRL(invoice.pending_amount)}
+                      </p>
+                    )}
                 </div>
                 <div className="text-right">
                   <p className="text-xs md:text-sm text-gray-500 mb-1">
@@ -414,8 +420,9 @@ export function CardsPage() {
                 </table>
               </div>
 
+              {/* ✅ CORRIGIDO: usa pending_amount */}
               {invoice.status === "open" &&
-                Number(invoice.total_amount) > 0 && (
+                Number(invoice.pending_amount) > 0 && (
                   <div className="flex flex-col md:flex-row gap-3 md:gap-4 md:items-end bg-green-50 p-3 md:p-4 rounded-lg border border-green-200">
                     <div className="flex-1 w-full">
                       <label className="block text-sm font-medium text-green-800 mb-1">
@@ -437,7 +444,7 @@ export function CardsPage() {
                       onClick={handlePayInvoice}
                       className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded-lg font-medium transition-colors w-full md:w-auto"
                     >
-                      Pagar Fatura
+                      Pagar Fatura ({formatBRL(invoice.pending_amount)})
                     </button>
                   </div>
                 )}
@@ -448,7 +455,6 @@ export function CardsPage() {
         </div>
       )}
 
-      {/* Modal Adicionar Compra */}
       {showPurchaseModal && selectedCard && (
         <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-xl shadow-xl max-w-md w-full max-h-[90vh] overflow-y-auto">
@@ -460,7 +466,10 @@ export function CardsPage() {
                 Cartão: <strong>{selectedCard.name}</strong>
               </p>
             </div>
-            <form onSubmit={handleAddPurchase} className="p-4 md:p-6 space-y-3 md:space-y-4">
+            <form
+              onSubmit={handleAddPurchase}
+              className="p-4 md:p-6 space-y-3 md:space-y-4"
+            >
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-1">
                   Descrição
