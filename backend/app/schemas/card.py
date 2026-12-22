@@ -24,6 +24,7 @@ class CardOut(CardBase):
     is_active: bool
     used_limit: Decimal = Decimal("0.00")
     available_limit: Decimal = Decimal("0.00")
+    current_invoice_amount: Decimal = Decimal("0.00")
     created_at: datetime
 
 
@@ -31,7 +32,7 @@ class InvoiceSummary(BaseModel):
     card_id: int
     month_year: str
     total_amount: Decimal
-    pending_amount: Decimal = Decimal("0.00")  # ✅ NOVO
+    pending_amount: Decimal = Decimal("0.00")
     status: str
     transactions: list[dict]
 

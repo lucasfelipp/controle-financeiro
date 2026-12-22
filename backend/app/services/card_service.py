@@ -11,6 +11,7 @@ class CardService:
         self.db = db
 
     def _compute_used(self, user_id: int, card_id: int) -> Decimal:
+        """Limite comprometido = soma do que ainda está pendente/atrasado."""
         used = (
             self.db.query(func.sum(Transaction.amount - Transaction.paid_amount))
             .filter(
@@ -23,9 +24,32 @@ class CardService:
         )
         return Decimal(str(used))
 
+    def _compute_current_invoice(self, user_id: int, card_id: int) -> Decimal:
+        """Total faturado no mês corrente (pago ou não)."""
+        today = date.today()
+        start = today.replace(day=1)
+        if start.month == 12:
+            end = start.replace(year=start.year + 1, month=1, day=1)
+        else:
+            end = start.replace(month=start.month + 1, day=1)
+
+        total = (
+            self.db.query(func.sum(Transaction.amount))
+            .filter(
+                Transaction.user_id == user_id,
+                Transaction.card_id == card_id,
+                Transaction.transaction_date >= start,
+                Transaction.transaction_date < end,
+            )
+            .scalar()
+            or 0
+        )
+        return Decimal(str(total))
+
     def _serialize(self, user_id: int, card: Card) -> dict:
         used = self._compute_used(user_id, card.id)
         total = Decimal(str(card.total_limit))
+        current_invoice = self._compute_current_invoice(user_id, card.id)
         return {
             "id": card.id,
             "name": card.name,
@@ -33,6 +57,7 @@ class CardService:
             "total_limit": total,
             "used_limit": used,
             "available_limit": total - used,
+            "current_invoice_amount": current_invoice,
             "closing_day": card.closing_day,
             "due_day": card.due_day,
             "color": card.color,
@@ -71,7 +96,6 @@ class CardService:
 
         total = sum((Decimal(str(tx.amount)) for tx in txs), Decimal("0.00"))
 
-        # ✅ NOVO: quanto ainda falta pagar (só transações pendentes/atrasadas)
         pending = Decimal("0.00")
         for tx in txs:
             if tx.status in ("pending", "overdue"):
@@ -102,7 +126,6 @@ class CardService:
     ) -> bool:
         invoice = self.get_invoice(user_id, card_id, month_year)
 
-        # ✅ CORRIGIDO: cobra só o que ainda está pendente
         pending = Decimal(str(invoice.get("pending_amount", "0.00")))
         if pending <= 0:
             return False
@@ -119,11 +142,10 @@ class CardService:
             transaction_date=date.today(),
             competence_date=date.today(),
             status="paid",
-            is_invoice_payment=True,  # ✅ NOVO
+            is_invoice_payment=True,
         )
         self.db.add(payment_tx)
 
-        # ✅ CORRIGIDO: só marca como pago as transações que ainda estavam pendentes
         for tx_data in invoice["transactions"]:
             tx = (
                 self.db.query(Transaction)

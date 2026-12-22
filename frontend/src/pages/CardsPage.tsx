@@ -99,7 +99,6 @@ export function CardsPage() {
     }
   }
 
-  // ✅ CORRIGIDO: cobra só o valor pendente da fatura
   async function handlePayInvoice() {
     if (
       !selectedCard ||
@@ -301,7 +300,7 @@ export function CardsPage() {
 
               <div className="mb-3 md:mb-4 relative z-10">
                 <div className="flex flex-wrap justify-between gap-x-2 gap-y-0.5 text-[11px] md:text-xs opacity-90 mb-1">
-                  <span>Usado: {formatBRL(card.used_limit)}</span>
+                  <span>Fatura atual: {formatBRL(card.current_invoice_amount)}</span>
                   <span>Disponível: {formatBRL(card.available_limit)}</span>
                 </div>
                 <div className="w-full bg-black bg-opacity-30 rounded-full h-1.5">
@@ -310,9 +309,10 @@ export function CardsPage() {
                     style={{ width: `${usagePct}%` }}
                   />
                 </div>
-                <p className="text-[10px] md:text-xs opacity-70 mt-1">
-                  Limite total: {formatBRL(card.total_limit)}
-                </p>
+                <div className="flex flex-wrap justify-between gap-x-2 gap-y-0.5 text-[10px] md:text-xs opacity-70 mt-1">
+                  <span>Pendente: {formatBRL(card.used_limit)}</span>
+                  <span>Limite total: {formatBRL(card.total_limit)}</span>
+                </div>
               </div>
 
               <div className="flex justify-between items-end relative z-10">
@@ -420,7 +420,6 @@ export function CardsPage() {
                 </table>
               </div>
 
-              {/* ✅ CORRIGIDO: usa pending_amount */}
               {invoice.status === "open" &&
                 Number(invoice.pending_amount) > 0 && (
                   <div className="flex flex-col md:flex-row gap-3 md:gap-4 md:items-end bg-green-50 p-3 md:p-4 rounded-lg border border-green-200">

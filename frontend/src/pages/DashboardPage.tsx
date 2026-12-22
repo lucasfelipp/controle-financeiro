@@ -87,7 +87,6 @@ export function DashboardPage() {
 
   return (
     <div className="max-w-7xl mx-auto space-y-4 md:space-y-8">
-      {/* Cabeçalho + Filtro */}
       <div className="flex flex-col md:flex-row justify-between md:items-end gap-3 md:gap-4">
         <div>
           <h1 className="text-xl md:text-2xl font-semibold text-gray-900">
@@ -116,7 +115,6 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* Cards Principais — 2 colunas no mobile, 5 no desktop */}
       <div className="grid grid-cols-2 md:grid-cols-2 lg:grid-cols-5 gap-3 md:gap-4">
         <StatCard
           label="Saldo Disponível"
@@ -160,7 +158,6 @@ export function DashboardPage() {
         />
       </div>
 
-      {/* Linha 2: Evolução 6 meses + Fixas x Variáveis / Atenção */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
         <div className="bg-white p-4 md:p-6 rounded-xl border border-gray-200 shadow-sm lg:col-span-2">
           <h2 className="text-base md:text-lg font-semibold text-gray-800 mb-3 md:mb-4">
@@ -270,7 +267,6 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* Compartilhamento */}
       {hasShared && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6">
           {data.shared_received && data.shared_received.count > 0 && (
@@ -346,7 +342,6 @@ export function DashboardPage() {
         </div>
       )}
 
-      {/* Linha 3: Despesas por Categoria + Orçamentos em Alerta */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6">
         <div className="bg-white p-4 md:p-6 rounded-xl border border-gray-200 shadow-sm lg:col-span-2">
           <h2 className="text-base md:text-lg font-semibold text-gray-800 mb-3 md:mb-6">
@@ -446,7 +441,6 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* Linha 4: Próximos Vencimentos + Últimas Movimentações */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 md:gap-6">
         <div className="bg-white p-4 md:p-6 rounded-xl border border-gray-200 shadow-sm">
           <h2 className="text-base md:text-lg font-semibold text-gray-800 mb-3 md:mb-4">
@@ -526,7 +520,6 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* Linha 5: Resumo dos Cartões */}
       {data.cards_summary.length > 0 && (
         <div>
           <h2 className="text-base md:text-lg font-semibold text-gray-800 mb-3 md:mb-4">
@@ -560,7 +553,7 @@ export function DashboardPage() {
                     />
                   </div>
                   <div className="flex justify-between text-xs text-gray-600">
-                    <span>Usado: {formatBRL(card.used_limit)}</span>
+                    <span>Pendente: {formatBRL(card.used_limit)}</span>
                     <span>Fatura mês: {formatBRL(card.current_invoice)}</span>
                   </div>
                 </div>
