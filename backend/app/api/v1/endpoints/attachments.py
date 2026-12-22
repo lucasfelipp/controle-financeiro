@@ -1,11 +1,10 @@
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile, status
-from fastapi.responses import FileResponse
+from fastapi import APIRouter, Depends, File, Response, UploadFile, status
 from sqlalchemy.orm import Session
 from app.api.deps import get_current_user
 from app.core.database import get_db
 from app.models.user import User
 from app.schemas.attachment import AttachmentOut
-from app.services.attachment_service import AttachmentService, get_upload_dir
+from app.services.attachment_service import AttachmentService
 
 router = APIRouter(tags=["Anexos"])
 
@@ -42,18 +41,20 @@ def download_attachment(
     current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    att = AttachmentService(db).get(current_user.id, attachment_id)
-    file_path = get_upload_dir() / att.stored_filename
-    if not file_path.exists():
-        raise HTTPException(404, "Arquivo não encontrado no servidor.")
-    return FileResponse(
-        path=file_path,
-        filename=att.original_filename,
-        media_type=att.content_type,
+    content, content_type, filename = AttachmentService(db).download(
+        current_user.id, attachment_id
+    )
+    return Response(
+        content=content,
+        media_type=content_type,
+        headers={"Content-Disposition": f'attachment; filename="{filename}"'},
     )
 
 
-@router.delete("/attachments/{attachment_id}", status_code=status.HTTP_204_NO_CONTENT)
+@router.delete(
+    "/attachments/{attachment_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+)
 def delete_attachment(
     attachment_id: int,
     current_user: User = Depends(get_current_user),

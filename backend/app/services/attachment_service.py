@@ -1,7 +1,10 @@
+import os
 import uuid
 from pathlib import Path
 from fastapi import HTTPException, UploadFile
 from sqlalchemy.orm import Session
+from supabase import create_client, Client
+
 from app.models.attachment import Attachment
 from app.models.transaction import Transaction
 from app.models.transaction_share import TransactionShare
@@ -14,12 +17,18 @@ ALLOWED_TYPES = {
     "application/pdf",
 }
 MAX_SIZE_BYTES = 5 * 1024 * 1024  # 5 MB
+BUCKET_NAME = "attachments"
 
 
-def get_upload_dir() -> Path:
-    p = Path("uploads/attachments")
-    p.mkdir(parents=True, exist_ok=True)
-    return p
+def _get_supabase() -> Client:
+    url = os.getenv("SUPABASE_URL", "").strip()
+    key = os.getenv("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+    if not url or not key:
+        raise HTTPException(
+            status_code=500,
+            detail="Supabase Storage não configurado (SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY).",
+        )
+    return create_client(url, key)
 
 
 class AttachmentService:
@@ -66,22 +75,37 @@ class AttachmentService:
         if len(content) > MAX_SIZE_BYTES:
             raise HTTPException(400, "Arquivo maior que o limite de 5 MB.")
 
-        stored = uuid.uuid4().hex
         original = file.filename or "arquivo"
         ext = Path(original).suffix.lower()
-        if ext:
-            stored += ext
+        unique = uuid.uuid4().hex
+        stored_filename = f"{unique}{ext}" if ext else unique
+        storage_path = f"user_{user_id}/tx_{tx_id}/{stored_filename}"
 
-        upload_dir = get_upload_dir()
-        (upload_dir / stored).write_bytes(content)
+        sb = _get_supabase()
+        try:
+            sb.storage.from_(BUCKET_NAME).upload(
+                path=storage_path,
+                file=content,
+                file_options={
+                    "content-type": content_type,
+                    "cache-control": "3600",
+                    "upsert": "false",
+                },
+            )
+        except Exception as e:
+            raise HTTPException(
+                status_code=500,
+                detail=f"Falha ao enviar arquivo para o Storage: {e}",
+            )
 
         att = Attachment(
             transaction_id=tx_id,
             user_id=user_id,
             original_filename=original,
-            stored_filename=stored,
+            stored_filename=stored_filename,
             content_type=content_type,
             size_bytes=len(content),
+            storage_path=storage_path,
         )
         self.db.add(att)
         self.db.commit()
@@ -97,12 +121,28 @@ class AttachmentService:
             .all()
         )
 
-    def get(self, user_id: int, attachment_id: int) -> Attachment:
+    def download(self, user_id: int, attachment_id: int) -> tuple[bytes, str, str]:
+        """Retorna (conteúdo, content_type, filename_original)."""
         att = self.db.query(Attachment).filter(Attachment.id == attachment_id).first()
         if not att:
             raise HTTPException(404, "Anexo não encontrado.")
         self._require_access(user_id, att.transaction_id)
-        return att
+
+        if not att.storage_path:
+            raise HTTPException(
+                404,
+                "Anexo antigo (sem storage_path). Ele não está mais disponível na nuvem.",
+            )
+
+        sb = _get_supabase()
+        try:
+            data = sb.storage.from_(BUCKET_NAME).download(att.storage_path)
+        except Exception as e:
+            raise HTTPException(
+                status_code=500,
+                detail=f"Falha ao baixar arquivo do Storage: {e}",
+            )
+        return data, att.content_type, att.original_filename
 
     def delete(self, user_id: int, attachment_id: int) -> None:
         att = self.db.query(Attachment).filter(Attachment.id == attachment_id).first()
@@ -110,10 +150,10 @@ class AttachmentService:
             raise HTTPException(404, "Anexo não encontrado.")
         self._require_owner(user_id, att.transaction_id)
 
-        file_path = get_upload_dir() / att.stored_filename
-        if file_path.exists():
+        if att.storage_path:
+            sb = _get_supabase()
             try:
-                file_path.unlink()
+                sb.storage.from_(BUCKET_NAME).remove([att.storage_path])
             except Exception:
                 pass
 

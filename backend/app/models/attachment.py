@@ -19,6 +19,10 @@ class Attachment(Base, TimestampMixin):
     content_type: Mapped[str] = mapped_column(String(100), nullable=False)
     size_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
 
+    # ✅ Novo: caminho do arquivo no bucket do Supabase Storage
+    # Ex: "user_1/tx_10/abc123.pdf"
+    storage_path: Mapped[str | None] = mapped_column(String(500), nullable=True)
+
     __table_args__ = (
         UniqueConstraint("stored_filename", name="uq_attachments_stored_filename"),
     )
