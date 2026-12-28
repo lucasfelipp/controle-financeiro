@@ -2,7 +2,7 @@ from fastapi import APIRouter
 from app.api.v1.endpoints import (
     auth, accounts, categories, transactions, dashboard,
     cards, recurrences, budgets, goals, settings, reports, imports,
-    users, shares, attachments,
+    users, shares, attachments, assistant,
 )
 
 api_router = APIRouter()
@@ -21,3 +21,4 @@ api_router.include_router(imports.router)
 api_router.include_router(users.router)
 api_router.include_router(shares.router)
 api_router.include_router(attachments.router)
+api_router.include_router(assistant.router)

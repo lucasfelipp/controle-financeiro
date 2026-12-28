@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Outlet, useNavigate } from "react-router-dom";
 import { useAuth } from "../contexts/AuthContext";
 import { Sidebar } from "./Sidebar";
+import { AssistantWidget } from "./AssistantWidget";
 
 export function Layout() {
   const { user, logout } = useAuth();
@@ -20,7 +21,6 @@ export function Layout() {
       <div className="flex-1 flex flex-col min-w-0">
         <header className="bg-white border-b border-gray-200 h-14 flex items-center justify-between px-4 md:px-8">
           <div className="flex items-center gap-3">
-            {/* Hambúrguer (só mobile) */}
             <button
               onClick={() => setSidebarOpen(true)}
               className="md:hidden text-gray-600 hover:text-gray-900 p-1 -ml-1"
@@ -62,6 +62,8 @@ export function Layout() {
           <Outlet />
         </main>
       </div>
+
+      <AssistantWidget />
     </div>
   );
 }
