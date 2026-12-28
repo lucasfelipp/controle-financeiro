@@ -4,6 +4,7 @@ from app.models.category import Category
 from app.models.transaction import Transaction
 from app.models.card import Card
 from app.models.recurrence import Recurrence
+from app.models.recurrence_share import RecurrenceShare
 from app.models.budget import Budget
 from app.models.goal import Goal
 from app.models.import_log import ImportLog
@@ -13,6 +14,6 @@ from app.models.attachment import Attachment
 
 __all__ = [
     "User", "Account", "Category", "Transaction", "Card",
-    "Recurrence", "Budget", "Goal", "ImportLog",
+    "Recurrence", "RecurrenceShare", "Budget", "Goal", "ImportLog",
     "PasswordReset", "TransactionShare", "Attachment",
 ]

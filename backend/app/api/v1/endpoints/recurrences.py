@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, status
 from sqlalchemy.orm import Session
 from app.api.deps import get_current_user
 from app.core.database import get_db
@@ -6,8 +6,10 @@ from app.models.user import User
 from app.schemas.recurrence import (
     RecurrenceCreate,
     RecurrenceOut,
+    RecurrenceShareOut,
     RecurrenceUpdate,
 )
+from app.schemas.transaction_share import ShareCreate
 from app.services.recurrence_service import RecurrenceService
 
 router = APIRouter(prefix="/recurrences", tags=["Recorrências"])
@@ -60,6 +62,43 @@ def pending_count(
     return RecurrenceService(db).count_pending_for_recurrence(
         current_user.id, recurrence_id
     )
+
+
+@router.post(
+    "/{recurrence_id}/shares",
+    response_model=list[RecurrenceShareOut],
+    status_code=201,
+)
+def set_recurrence_shares(
+    recurrence_id: int,
+    payload: ShareCreate,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return RecurrenceService(db).set_shares(
+        current_user.id,
+        recurrence_id,
+        payload.share_type,
+        [s.model_dump() for s in payload.shares],
+    )
+
+
+@router.get("/{recurrence_id}/shares", response_model=list[RecurrenceShareOut])
+def get_recurrence_shares(
+    recurrence_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    return RecurrenceService(db).get_shares(current_user.id, recurrence_id)
+
+
+@router.delete("/{recurrence_id}/shares", status_code=status.HTTP_204_NO_CONTENT)
+def remove_recurrence_shares(
+    recurrence_id: int,
+    current_user: User = Depends(get_current_user),
+    db: Session = Depends(get_db),
+):
+    RecurrenceService(db).remove_shares(current_user.id, recurrence_id)
 
 
 @router.put("/{recurrence_id}", response_model=RecurrenceOut)

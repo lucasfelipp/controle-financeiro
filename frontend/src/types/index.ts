@@ -74,7 +74,16 @@ export interface Recurrence {
   start_date: string;
   end_date: string | null;
   is_active: boolean;
+  shares_count: number;
   created_at: string;
+}
+
+export interface RecurrenceShareOut {
+  id: number;
+  recurrence_id: number;
+  user_id: number;
+  share_type: string;
+  share_amount: string;
 }
 
 export interface Budget {

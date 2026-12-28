@@ -2,9 +2,13 @@ import calendar
 from datetime import date
 from decimal import Decimal
 from fastapi import HTTPException
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 from app.models.recurrence import Recurrence
+from app.models.recurrence_share import RecurrenceShare
 from app.models.transaction import Transaction
+from app.models.transaction_share import TransactionShare
+from app.models.user import User
 
 
 class RecurrenceService:
@@ -12,12 +16,31 @@ class RecurrenceService:
         self.db = db
 
     def list_by_user(self, user_id: int):
-        return (
+        recs = (
             self.db.query(Recurrence)
             .filter(Recurrence.user_id == user_id)
             .order_by(Recurrence.description)
             .all()
         )
+
+        rec_ids = [r.id for r in recs]
+        counts: dict[int, int] = {}
+        if rec_ids:
+            rows = (
+                self.db.query(
+                    RecurrenceShare.recurrence_id,
+                    func.count(RecurrenceShare.id),
+                )
+                .filter(RecurrenceShare.recurrence_id.in_(rec_ids))
+                .group_by(RecurrenceShare.recurrence_id)
+                .all()
+            )
+            counts = {rid: cnt for rid, cnt in rows}
+
+        for r in recs:
+            r.shares_count = counts.get(r.id, 0)  # type: ignore
+
+        return recs
 
     def create(self, user_id: int, data: dict):
         rec = Recurrence(user_id=user_id, **data)
@@ -53,13 +76,6 @@ class RecurrenceService:
         return rec
 
     def _propagate_to_pending(self, rec: Recurrence) -> int:
-        """Atualiza lançamentos pendentes/atrasados existentes com os dados do molde.
-
-        - Sempre propaga: descrição, categoria, conta.
-        - Propaga valor e tipo SÓ se paid_amount == 0 (parcialmente pagos não mexem no valor).
-        - Datas (due_date/transaction_date/competence_date) NÃO são alteradas.
-        - Não toca em paid/received/cancelled.
-        """
         pending = (
             self.db.query(Transaction)
             .filter(
@@ -106,6 +122,10 @@ class RecurrenceService:
                 ),
             }
 
+        # Hard delete — também remove shares (FK)
+        self.db.query(RecurrenceShare).filter(
+            RecurrenceShare.recurrence_id == recurrence_id
+        ).delete()
         self.db.delete(rec)
         self.db.commit()
         return {
@@ -114,8 +134,100 @@ class RecurrenceService:
             "message": "Recorrência excluída.",
         }
 
+    # ---------- Compartilhamento ----------
+    def _require_owner_expense(self, user_id: int, recurrence_id: int) -> Recurrence:
+        rec = (
+            self.db.query(Recurrence)
+            .filter(Recurrence.id == recurrence_id, Recurrence.user_id == user_id)
+            .first()
+        )
+        if not rec:
+            raise HTTPException(404, "Recorrência não encontrada.")
+        if rec.type != "expense":
+            raise HTTPException(400, "Apenas despesas podem ser compartilhadas.")
+        return rec
+
+    def set_shares(
+        self, user_id: int, recurrence_id: int, share_type: str, shares: list[dict]
+    ):
+        rec = self._require_owner_expense(user_id, recurrence_id)
+
+        if len(shares) < 2:
+            raise HTTPException(
+                400, "O compartilhamento precisa de pelo menos 2 participantes."
+            )
+
+        total = sum(Decimal(str(s["share_amount"])) for s in shares)
+        if abs(total - rec.amount) > Decimal("0.01"):
+            raise HTTPException(
+                400,
+                f"A soma das quotas ({total}) deve ser igual ao valor da recorrência ({rec.amount}).",
+            )
+
+        user_ids = [s["user_id"] for s in shares]
+        if len(set(user_ids)) != len(user_ids):
+            raise HTTPException(400, "Não pode haver usuários duplicados.")
+
+        valid = (
+            self.db.query(User)
+            .filter(User.id.in_(user_ids), User.is_active == True)  # noqa: E712
+            .count()
+        )
+        if valid != len(user_ids):
+            raise HTTPException(400, "Participantes inválidos ou inativos.")
+
+        # Substitui shares antigos
+        self.db.query(RecurrenceShare).filter(
+            RecurrenceShare.recurrence_id == recurrence_id
+        ).delete()
+
+        created = []
+        for s in shares:
+            sh = RecurrenceShare(
+                recurrence_id=recurrence_id,
+                user_id=s["user_id"],
+                share_type=share_type,
+                share_amount=Decimal(str(s["share_amount"])),
+            )
+            self.db.add(sh)
+            created.append(sh)
+
+        self.db.commit()
+        for sh in created:
+            self.db.refresh(sh)
+        return created
+
+    def get_shares(self, user_id: int, recurrence_id: int):
+        rec = (
+            self.db.query(Recurrence)
+            .filter(Recurrence.id == recurrence_id, Recurrence.user_id == user_id)
+            .first()
+        )
+        if not rec:
+            raise HTTPException(404, "Recorrência não encontrada.")
+
+        return (
+            self.db.query(RecurrenceShare)
+            .filter(RecurrenceShare.recurrence_id == recurrence_id)
+            .all()
+        )
+
+    def remove_shares(self, user_id: int, recurrence_id: int):
+        rec = (
+            self.db.query(Recurrence)
+            .filter(Recurrence.id == recurrence_id, Recurrence.user_id == user_id)
+            .first()
+        )
+        if not rec:
+            raise HTTPException(404, "Recorrência não encontrada.")
+
+        self.db.query(RecurrenceShare).filter(
+            RecurrenceShare.recurrence_id == recurrence_id
+        ).delete()
+        self.db.commit()
+
+    # ---------- Geração ----------
     def _generate_single_month(self, user_id: int, year: int, month: int) -> int:
-        """Gera as ocorrências de UM mês específico. Retorna quantas criou."""
         _, last_day = calendar.monthrange(year, month)
         month_start = date(year, month, 1)
         month_end = date(year, month, last_day)
@@ -132,7 +244,6 @@ class RecurrenceService:
         created_count = 0
 
         for rec in active_recs:
-            # Respeita start_date e end_date
             if rec.start_date > month_end:
                 continue
             if rec.end_date and rec.end_date < month_start:
@@ -167,16 +278,30 @@ class RecurrenceService:
                     status="pending",
                 )
                 self.db.add(tx)
+                self.db.flush()  # garante tx.id disponível
+
+                # ✅ Propaga os shares da recorrência para a transação gerada
+                rec_shares = (
+                    self.db.query(RecurrenceShare)
+                    .filter(RecurrenceShare.recurrence_id == rec.id)
+                    .all()
+                )
+                for rs in rec_shares:
+                    self.db.add(
+                        TransactionShare(
+                            transaction_id=tx.id,
+                            user_id=rs.user_id,
+                            share_type=rs.share_type,
+                            share_amount=rs.share_amount,
+                        )
+                    )
+
                 created_count += 1
 
         self.db.commit()
         return created_count
 
     def generate_for_months(self, user_id: int, start_month: str, months: int = 1):
-        """Gera as ocorrências para `months` meses seguidos (1 a 3).
-
-        Retorna (total, breakdown) onde breakdown é {YYYY-MM: qtd_criada}.
-        """
         months = max(1, min(3, months))
         year, month = map(int, start_month.split("-"))
 
@@ -194,7 +319,6 @@ class RecurrenceService:
         return total, breakdown
 
     def count_pending_for_recurrence(self, user_id: int, recurrence_id: int) -> dict:
-        """Retorna quantos lançamentos pendentes/atrasados existem e os meses afetados."""
         rec = (
             self.db.query(Recurrence)
             .filter(Recurrence.id == recurrence_id, Recurrence.user_id == user_id)

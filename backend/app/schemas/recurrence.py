@@ -28,7 +28,6 @@ class RecurrenceUpdate(BaseModel):
     due_day: Optional[int] = Field(default=None, ge=1, le=31)
     end_date: Optional[date] = None
     is_active: Optional[bool] = None
-    # ✅ Flag para propagar alterações aos lançamentos pendentes existentes
     propagate_to_pending: bool = False
 
 
@@ -37,4 +36,15 @@ class RecurrenceOut(RecurrenceBase):
 
     id: int
     is_active: bool
+    shares_count: int = 0
     created_at: datetime
+
+
+class RecurrenceShareOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    recurrence_id: int
+    user_id: int
+    share_type: str
+    share_amount: Decimal

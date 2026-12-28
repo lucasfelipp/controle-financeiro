@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../lib/api";
+import { RecurrenceShareModal } from "../components/RecurrenceShareModal";
 import type { Recurrence, Account, Category } from "../types";
 
 const formatBRL = (value: string | number) => {
@@ -33,7 +34,7 @@ export function RecurrencesPage() {
   const [dueDay, setDueDay] = useState("5");
   const [propagateToPending, setPropagateToPending] = useState(false);
 
-  // Preview do propagate (carregado dinamicamente)
+  // Preview do propagate
   const [pendingPreview, setPendingPreview] = useState<{
     count: number;
     months: string[];
@@ -43,6 +44,9 @@ export function RecurrencesPage() {
   const [genMonth, setGenMonth] = useState(new Date().toISOString().slice(0, 7));
   const [genMulti, setGenMulti] = useState(false);
   const [genMessage, setGenMessage] = useState("");
+
+  // Compartilhamento
+  const [sharingRec, setSharingRec] = useState<Recurrence | null>(null);
 
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
@@ -70,7 +74,6 @@ export function RecurrencesPage() {
     loadData();
   }, []);
 
-  // Busca preview quando checkbox de propagar é marcado em modo edição
   useEffect(() => {
     if (editingId && propagateToPending) {
       api
@@ -387,7 +390,6 @@ export function RecurrencesPage() {
           </div>
         </div>
 
-        {/* Propagate checkbox — só em modo edição */}
         {editingId && (
           <div className="border-t border-gray-100 pt-3">
             <label className="flex items-center gap-2 cursor-pointer text-sm text-gray-700">
@@ -413,7 +415,9 @@ export function RecurrencesPage() {
               pendingPreview.count > 0 && (
                 <div className="mt-2 ml-6 p-3 bg-yellow-50 border border-yellow-200 rounded-lg text-xs text-yellow-800">
                   ⚠️ Isso vai atualizar{" "}
-                  <strong>{pendingPreview.count} lançamento(s) pendente(s)</strong>{" "}
+                  <strong>
+                    {pendingPreview.count} lançamento(s) pendente(s)
+                  </strong>{" "}
                   nos meses:
                   <ul className="mt-1 ml-4 list-disc">
                     {pendingPreview.months.map((m) => (
@@ -455,7 +459,14 @@ export function RecurrencesPage() {
             {recurrences.map((rec) => (
               <tr key={rec.id} className="hover:bg-gray-50">
                 <td className="px-3 md:px-6 py-3 md:py-4 font-medium text-gray-900">
-                  {rec.description}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    {rec.description}
+                    {rec.shares_count > 0 && (
+                      <span className="bg-blue-100 text-blue-700 text-[10px] px-2 py-0.5 rounded-full font-bold uppercase">
+                        Compartilhada ({rec.shares_count})
+                      </span>
+                    )}
+                  </div>
                 </td>
                 <td
                   className={`px-3 md:px-6 py-3 md:py-4 font-semibold whitespace-nowrap ${
@@ -480,6 +491,14 @@ export function RecurrencesPage() {
                 </td>
                 <td className="px-3 md:px-6 py-3 md:py-4 text-right">
                   <div className="flex flex-wrap justify-end gap-x-3 gap-y-1">
+                    {rec.type === "expense" && (
+                      <button
+                        onClick={() => setSharingRec(rec)}
+                        className="text-sm font-medium text-purple-600 hover:text-purple-800"
+                      >
+                        Compartilhar
+                      </button>
+                    )}
                     <button
                       onClick={() => handleEditClick(rec)}
                       className="text-sm font-medium text-blue-600 hover:text-blue-800"
@@ -518,6 +537,17 @@ export function RecurrencesPage() {
           </tbody>
         </table>
       </div>
+
+      {sharingRec && (
+        <RecurrenceShareModal
+          recurrence={sharingRec}
+          onClose={() => setSharingRec(null)}
+          onSaved={() => {
+            setSharingRec(null);
+            loadData();
+          }}
+        />
+      )}
     </div>
   );
 }
