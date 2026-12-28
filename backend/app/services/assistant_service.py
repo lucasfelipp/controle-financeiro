@@ -8,7 +8,7 @@ from app.models.transaction import Transaction
 from app.services.card_service import CardService
 from app.services.dashboard_service import DashboardService
 
-MODEL = "llama-3.3-70b-versatile"
+MODEL = "openai/gpt-oss-120b"
 MAX_TOOL_ITERATIONS = 5
 MAX_HISTORY_MESSAGES = 10
 MAX_HISTORY_CHARS = 6000
