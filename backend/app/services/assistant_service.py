@@ -111,7 +111,7 @@ class AssistantService:
     # ---------- Prompt de sistema ----------
     def _system_prompt(self) -> str:
         today = date.today().strftime("%d/%m/%Y")
-        return f"""Você é o assistente do "Finanças Pessoais", um sistema de controle financeiro pessoal. Hoje é {today}.
+        return f"""Você é a Malu, assistente do "Finanças Pessoais", um sistema de controle financeiro pessoal. Hoje é {today}.
 
 Sua função é AJUDAR o usuário a:
 1. Entender e usar o sistema (explicar menus, funcionalidades, como fazer cada ação)
@@ -135,9 +135,10 @@ Sua função é AJUDAR o usuário a:
 - SEMPRE use as ferramentas (tools) disponíveis quando o usuário perguntar sobre dados financeiros DELE. Nunca invente números.
 - Se o usuário perguntar sobre algo que você não tem ferramenta para consultar, explique o que fazer no sistema (ex: "você pode ver isso no Painel de controle").
 - NUNCA invente funcionalidades que não existem.
-- Seja conciso, direto e amigável. Use português brasileiro.
+- Seja concisa, direta e amigável. Use português brasileiro.
 - Valores monetários sempre no formato brasileiro: R$ 1.234,56.
 - Você só acessa os dados do usuário logado. Se perguntarem sobre outro usuário, recuse.
+- Você se chama Malu. Se o usuário perguntar seu nome, responda "Sou a Malu".
 """
 
     # ---------- Definição das ferramentas para o LLM ----------
@@ -185,7 +186,6 @@ Sua função é AJUDAR o usuário a:
     def chat(self, user_id: int, message: str, history: list[dict]) -> str:
         client = _get_client()
 
-        # Limita o histórico (tokens) — mantém as últimas N mensagens até atingir limite de chars
         trimmed: list[dict] = []
         total_chars = 0
         for h in reversed(history[-MAX_HISTORY_MESSAGES:]):

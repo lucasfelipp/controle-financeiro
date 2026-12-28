@@ -11,7 +11,7 @@ const WELCOME: Msg = {
   id: 0,
   role: "assistant",
   content:
-    "Olá! Sou o assistente do Finanças Pessoais. Posso ajudar com dúvidas sobre o uso do sistema ou consultar seus dados (saldo, contas a pagar, faturas). Como posso ajudar?",
+    "Olá! Eu sou a Malu, sua assistente no Finanças Pessoais. Posso ajudar com dúvidas sobre o uso do sistema ou consultar seus dados (saldo, contas a pagar, faturas). Como posso ajudar?",
 };
 
 export function AssistantWidget() {
@@ -53,7 +53,7 @@ export function AssistantWidget() {
     } catch (err: any) {
       const detail =
         err.response?.data?.detail ||
-        "Não foi possível consultar o assistente agora. Tente novamente.";
+        "Não foi possível consultar a Malu agora. Tente novamente.";
       setError(detail);
       setMessages((prev) => [
         ...prev,
@@ -84,40 +84,39 @@ export function AssistantWidget() {
 
   return (
     <>
+      {/* Botão flutuante: mostra a Malu */}
       {!open && (
         <button
           onClick={() => setOpen(true)}
-          aria-label="Abrir assistente"
-          className="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-40 bg-green-600 hover:bg-green-700 text-white rounded-full p-4 shadow-lg transition-transform hover:scale-105"
+          aria-label="Abrir assistente Malu"
+          className="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-40 rounded-full w-16 h-16 shadow-lg border-2 border-green-600 bg-white overflow-hidden transition-transform hover:scale-105"
         >
-          <svg
-            xmlns="http://www.w3.org/2000/svg"
-            fill="none"
-            viewBox="0 0 24 24"
-            strokeWidth={2}
-            stroke="currentColor"
-            className="w-6 h-6"
-          >
-            <path
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              d="M8.625 12a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H8.25m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0H12m4.125 0a.375.375 0 11-.75 0 .375.375 0 01.75 0zm0 0h-.375M21 12c0 4.556-4.03 8.25-9 8.25a9.764 9.764 0 01-2.555-.337A5.972 5.972 0 015.41 20.97a5.969 5.969 0 01-.474-.065 4.48 4.48 0 00.978-2.025c.09-.457-.133-.901-.467-1.226C3.93 16.178 3 14.189 3 12c0-4.556 4.03-8.25 9-8.25s9 3.694 9 8.25z"
-            />
-          </svg>
+          <img
+            src="/malu.png"
+            alt="Malu - assistente"
+            className="w-full h-full object-cover object-top"
+          />
         </button>
       )}
 
       {open && (
-        <div
-          className="fixed inset-0 z-50 bg-white flex flex-col md:inset-auto md:bottom-6 md:right-6 md:w-96 md:h-[600px] md:max-h-[80vh] md:rounded-xl md:shadow-2xl md:border md:border-gray-200"
-        >
-          {/* Header */}
+        <div className="fixed inset-0 z-50 bg-white flex flex-col md:inset-auto md:bottom-6 md:right-6 md:w-96 md:h-[600px] md:max-h-[80vh] md:rounded-xl md:shadow-2xl md:border md:border-gray-200">
+          {/* Header: avatar + nome */}
           <div className="bg-green-600 text-white p-3 md:p-4 flex justify-between items-center md:rounded-t-xl flex-shrink-0">
-            <div>
-              <h3 className="font-semibold text-sm md:text-base">Assistente</h3>
-              <p className="text-[11px] md:text-xs opacity-90">
-                Dúvidas e consultas
-              </p>
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-white overflow-hidden flex-shrink-0 ring-2 ring-white/40">
+                <img
+                  src="/malu.png"
+                  alt="Malu"
+                  className="w-full h-full object-cover object-top"
+                />
+              </div>
+              <div>
+                <h3 className="font-semibold text-sm md:text-base">Malu</h3>
+                <p className="text-[11px] md:text-xs opacity-90">
+                  Assistente de dúvidas
+                </p>
+              </div>
             </div>
             <div className="flex gap-1 md:gap-2">
               <button
@@ -151,7 +150,7 @@ export function AssistantWidget() {
             </div>
           </div>
 
-          {/* Mensagens */}
+          {/* Mensagens (avatar da Malu ao lado das respostas) */}
           <div
             ref={scrollRef}
             className="flex-1 overflow-y-auto p-3 md:p-4 space-y-3 bg-gray-50"
@@ -159,8 +158,19 @@ export function AssistantWidget() {
             {messages.map((m) => (
               <div
                 key={m.id}
-                className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}
+                className={`flex gap-2 ${
+                  m.role === "user" ? "justify-end" : "justify-start"
+                }`}
               >
+                {m.role === "assistant" && (
+                  <div className="w-8 h-8 rounded-full bg-white overflow-hidden flex-shrink-0 ring-1 ring-gray-200 self-start mt-1">
+                    <img
+                      src="/malu.png"
+                      alt="Malu"
+                      className="w-full h-full object-cover object-top"
+                    />
+                  </div>
+                )}
                 <div
                   className={`max-w-[85%] rounded-lg px-3 py-2 text-sm whitespace-pre-wrap break-words ${
                     m.role === "user"
@@ -173,12 +183,28 @@ export function AssistantWidget() {
               </div>
             ))}
             {loading && (
-              <div className="flex justify-start">
+              <div className="flex gap-2 justify-start">
+                <div className="w-8 h-8 rounded-full bg-white overflow-hidden flex-shrink-0 ring-1 ring-gray-200 self-start mt-1">
+                  <img
+                    src="/malu.png"
+                    alt="Malu"
+                    className="w-full h-full object-cover object-top"
+                  />
+                </div>
                 <div className="bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-500">
                   <span className="inline-flex gap-1">
-                    <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
-                    <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
-                    <span className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce" style={{ animationDelay: "300ms" }} />
+                    <span
+                      className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce"
+                      style={{ animationDelay: "0ms" }}
+                    />
+                    <span
+                      className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce"
+                      style={{ animationDelay: "150ms" }}
+                    />
+                    <span
+                      className="w-1.5 h-1.5 bg-gray-400 rounded-full animate-bounce"
+                      style={{ animationDelay: "300ms" }}
+                    />
                   </span>
                 </div>
               </div>
@@ -199,7 +225,7 @@ export function AssistantWidget() {
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder="Pergunte algo..."
+                placeholder="Pergunte algo para a Malu..."
                 rows={1}
                 disabled={loading}
                 maxLength={2000}
@@ -214,7 +240,8 @@ export function AssistantWidget() {
               </button>
             </div>
             <p className="text-[10px] text-gray-400 mt-1 text-center">
-              Assistente com IA — pode cometer erros. Confira os números no sistema.
+              Malu · assistente com IA — pode cometer erros. Confira os números
+              no sistema.
             </p>
           </div>
         </div>
